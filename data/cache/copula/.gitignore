@@ -1,0 +1,4 @@
+# Fitted Copula artifacts (hash-keyed). Safe to delete; regenerate on next `generate`.
+# Raw Freddie Mac loan-level data must NEVER live here — see data/raw/ (gitignored).
+*
+!.gitignore

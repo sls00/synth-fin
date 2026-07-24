@@ -20,11 +20,14 @@ data/interim/
 *.pkl
 *.joblib
 
-# Keep published aggregates and small derived samples
+# Keep published aggregates, samples, and cache dir structure (not cached models)
 !data/aggregates/
 !data/aggregates/**
 !data/samples/
 !data/samples/**
+!data/cache/
+!data/cache/**/
+!data/cache/**/.gitignore
 
 # OS
 .DS_Store

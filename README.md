@@ -2,9 +2,25 @@
 
 Synthetic financial-data generator for CRE model-risk validation — privacy-preserving deal-level panels with stress scenarios, bias-injection ground truth, and FCA-aligned privacy / utility / fidelity reporting.
 
-> **Status:** M0 spike complete. M1 (schema / CLI) not started.
+> **Status:** M1 complete — schema, constraints, base `generate` CLI, Copula cache, CI smoke.
 
-## M0 spike (this checkpoint)
+> **Disclaimer:** Not a legal-compliance certification product. Outputs are for research, demo, and model-validation tooling only.
+
+## Quick start (M1)
+
+```bash
+uv sync
+uv run synth-fin generate --scenario base --n 1000 --seed 42 --out /tmp/sf-out
+```
+
+Produces:
+
+- `deals.csv` / `deals.parquet` — deal-level panel (monetary fields as Decimal-safe strings)
+- `manifest.json` — threaded stage facts + `config_hash` (includes decimal context + `uv.lock` hash)
+
+`--scenario rate_shock_200bp` and `--bias-profile proxy_discrimination_mild` are stubbed until M2/M3.
+
+## M0 spike (prior checkpoint)
 
 Notebook: [`notebooks/00_spike_copula_fit.ipynb`](notebooks/00_spike_copula_fit.ipynb)
 
@@ -16,25 +32,43 @@ Notebook: [`notebooks/00_spike_copula_fit.ipynb`](notebooks/00_spike_copula_fit.
 | 4. Rare-event base rates | Published default ≈ **0.13% by UPB**; seed `default_flag` n=18/5000 — too sparse for stable AUC. Primary TSTR target = `elevated_credit_risk`. |
 | 5. Copula + TSTR | scipy Gaussian Copula; TSTR AUC Δ ≈ **-0.002** on elevated risk. |
 | 6. Threshold anchors | ±0.05 AUC retained (stricter than Hernandez et al. 2023 “Excellent” ≤0.2 band); KS α=0.05. |
-| **Decision rule** | **`COPULA_HELD`** — do not escalate to CTGAN before M1. |
+| **Decision rule** | **`COPULA_HELD`** — do not escalate to CTGAN before/during M1. |
 
-Re-run:
+Re-run M0:
 
 ```bash
 uv sync
 uv run python notebooks/run_m0_spike.py
 ```
 
+## Package layout
+
+```
+src/synth_fin/
+  schema.py          # deal-level contract + coverage tags
+  constraints.py     # fail-fast validator (named stages)
+  derived.py         # recompute_derived_fields (single shared utility)
+  generators/copula.py
+  seed/              # aggregate default + optional MLPD panel
+  manifest.py        # ManifestBuilder + config_hash
+  cli.py
+```
+
+See [`TODOS.md`](TODOS.md) for M2–M5 and eng-review task status.
+
 ## Constraints
 
-- `Decimal`, never float, for all monetary fields (Copula fits in float64; values quantized immediately after sampling).
+- `Decimal`, never float, for all monetary fields in public APIs/outputs (Copula fits in float64; values quantized immediately after sampling).
 - No institution-confidential / Wells Fargo data as seed.
+- No raw Freddie Mac loan-level files in git (`data/raw/` gitignored).
+- No SDV / `copulas` BSL dependency on the default path.
 - Not a legal-compliance certification product.
 
 ## Setup
 
 ```bash
-uv sync
+uv sync --group dev
+uv run pytest
 ```
 
-Python 3.11+. Full `src/` package layout starts at M1.
+Python 3.11+.

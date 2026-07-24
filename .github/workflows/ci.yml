@@ -1,0 +1,52 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Sync (pinned lockfile)
+        run: uv sync --group dev
+
+      - name: Unit tests
+        run: uv run pytest -q
+
+      - name: Generate smoke (run 1)
+        run: |
+          uv run synth-fin generate --scenario base --n 100 --seed 42 --out /tmp/sf-out-1
+
+      - name: Generate smoke (run 2, reproducibility)
+        run: |
+          uv run synth-fin generate --scenario base --n 100 --seed 42 --out /tmp/sf-out-2
+
+      - name: Check config_hash + checksum match
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          m1 = json.loads(Path("/tmp/sf-out-1/manifest.json").read_text())
+          m2 = json.loads(Path("/tmp/sf-out-2/manifest.json").read_text())
+          assert m1["config_hash"] == m2["config_hash"], (m1["config_hash"], m2["config_hash"])
+          assert m1["output_checksum"] == m2["output_checksum"], (
+              m1["output_checksum"],
+              m2["output_checksum"],
+          )
+          b1 = Path("/tmp/sf-out-1/deals.csv").read_bytes()
+          b2 = Path("/tmp/sf-out-2/deals.csv").read_bytes()
+          assert b1 == b2
+          # Constraint stage recorded as pass
+          stages = {s["stage"]: s for s in m1["stages"]}
+          assert stages["constraints.validate"]["status"] == "pass"
+          print("reproducibility OK", m1["config_hash"][:16], m1["output_checksum"][:16])
+          PY

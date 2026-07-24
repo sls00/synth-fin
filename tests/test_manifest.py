@@ -39,6 +39,25 @@ def test_config_hash_changes_with_seed():
     assert h1 != h2
 
 
+def test_config_hash_changes_with_stress_params():
+    apply_decimal_context()
+    base = dict(
+        seed=42,
+        n=1000,
+        bias_profile="none",
+        fit_config=FIT_CONFIG,
+        seed_fingerprint="abc123",
+        uv_lock_hash="lockhash",
+    )
+    h_base = ManifestBuilder().compute_config_hash(scenario="base", stress_params=None, **base)
+    h_shock = ManifestBuilder().compute_config_hash(
+        scenario="rate_shock_200bp",
+        stress_params={"shock_bp": 200, "dscr_floor": "0.80", "policy": "clip"},
+        **base,
+    )
+    assert h_base != h_shock
+
+
 def test_config_hash_includes_decimal_context():
     apply_decimal_context()
     ctx = decimal_context_dict()

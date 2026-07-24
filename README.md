@@ -2,15 +2,16 @@
 
 Synthetic financial-data generator for CRE model-risk validation — privacy-preserving deal-level panels with stress scenarios, bias-injection ground truth, and FCA-aligned privacy / utility / fidelity reporting.
 
-> **Status:** M1 complete — schema, constraints, base `generate` CLI, Copula cache, CI smoke.
+> **Status:** M2 wedge — `base` + `rate_shock_200bp` stress scenarios, constraints, manifest, CI smoke.
 
 > **Disclaimer:** Not a legal-compliance certification product. Outputs are for research, demo, and model-validation tooling only.
 
-## Quick start (M1)
+## Quick start (M1–M2)
 
 ```bash
 uv sync
-uv run synth-fin generate --scenario base --n 1000 --seed 42 --out /tmp/sf-out
+uv run synth-fin generate --scenario base --n 1000 --seed 42 --out /tmp/sf-base
+uv run synth-fin generate --scenario rate_shock_200bp --n 1000 --seed 42 --out /tmp/sf-shock
 ```
 
 Produces:
@@ -18,7 +19,14 @@ Produces:
 - `deals.csv` / `deals.parquet` — deal-level panel (monetary fields as Decimal-safe strings)
 - `manifest.json` — threaded stage facts + `config_hash` (includes decimal context + `uv.lock` hash)
 
-`--scenario rate_shock_200bp` and `--bias-profile proxy_discrimination_mild` are stubbed until M2/M3.
+### Scenarios
+
+| Scenario | Description |
+|---|---|
+| `base` | Copula sample → quantize → derived recompute → validate |
+| `rate_shock_200bp` | Same Copula path as `base`, then +200bp parallel shift on `interest_rate` (clipped to bounds), DSCR compression with `dscr_floor=0.80` **clip** policy, shared `recompute_derived_fields()`, refreshed `risk_grade` / `elevated_credit_risk` |
+
+`--bias-profile proxy_discrimination_mild` is stubbed until M3.
 
 ## M0 spike (prior checkpoint)
 
@@ -48,6 +56,7 @@ src/synth_fin/
   schema.py          # deal-level contract + coverage tags
   constraints.py     # fail-fast validator (named stages)
   derived.py         # recompute_derived_fields (single shared utility)
+  stress/            # rate_shock_200bp overlay (M2 wedge)
   generators/copula.py
   seed/              # aggregate default + optional MLPD panel
   manifest.py        # ManifestBuilder + config_hash

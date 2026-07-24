@@ -1,4 +1,4 @@
-"""CLI: synth-fin generate (base scenario).
+"""CLI: synth-fin generate (base + rate_shock_200bp scenarios).
 
 Not a legal-compliance certification product.
 """
@@ -25,6 +25,7 @@ from synth_fin.generators.copula import (
 from synth_fin.manifest import ManifestBuilder, checksum_file, hash_uv_lock
 from synth_fin.schema import MONEY_FIELDS, SCHEMA_FIELD_NAMES
 from synth_fin.seed import load_seed
+from synth_fin.stress import KNOWN_SCENARIOS, apply_stress_overlay
 
 import numpy as np
 
@@ -71,11 +72,10 @@ def run_generate(
     apply_decimal_context()
     manifest = ManifestBuilder()
 
-    if scenario != "base":
+    if scenario not in KNOWN_SCENARIOS:
         raise ConstraintError(
             "cli.scenario",
-            f"scenario={scenario!r} is not implemented in M1 "
-            f"(rate_shock_200bp → M2; other scenarios → M2 catalog)",
+            f"scenario={scenario!r} is unknown (known: {sorted(KNOWN_SCENARIOS)})",
         )
     if bias_profile != "none":
         raise ConstraintError(
@@ -111,6 +111,13 @@ def run_generate(
     deals = quantize_sampled_to_deals(raw, rng=rng)
     manifest.append_stage("copula.sample", n=n, seed=seed)
 
+    stress_params: dict | None = None
+    stress_result = apply_stress_overlay(scenario, deals)
+    if stress_result is not None:
+        deals = stress_result.deals
+        stress_params = stress_result.config_params()
+        manifest.append_stage("stress.apply", **stress_result.manifest_facts())
+
     validate_deals(deals)
     manifest.append_stage("constraints.validate", n_checked=len(deals), status="pass")
 
@@ -132,6 +139,7 @@ def run_generate(
         fit_config=FIT_CONFIG,
         seed_fingerprint=fp,
         uv_lock_hash=uv_lock_hash,
+        stress_params=stress_params,
     )
     manifest.set_fact("seed_source", seed_source)
     manifest.set_fact("money_fields", list(MONEY_FIELDS))
@@ -174,7 +182,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--scenario",
         default="base",
         choices=["base", "rate_shock_200bp"],
-        help="Stress scenario (only 'base' implemented in M1)",
+        help="Stress scenario (base | rate_shock_200bp)",
     )
     gen.add_argument("--n", type=int, default=1000, help="Number of deals to generate")
     gen.add_argument("--seed", type=int, default=42, help="RNG seed for sampling")

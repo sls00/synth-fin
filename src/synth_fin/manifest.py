@@ -69,6 +69,7 @@ class ManifestBuilder:
         fit_config: dict[str, Any],
         seed_fingerprint: str,
         uv_lock_hash: str | None,
+        stress_params: dict[str, Any] | None = None,
     ) -> str:
         payload = {
             "seed": seed,
@@ -80,6 +81,7 @@ class ManifestBuilder:
             "decimal_context": decimal_context_dict(),
             "package_version": __version__,
             "uv_lock_hash": uv_lock_hash,
+            "stress_params": stress_params,
         }
         return _sha256_bytes(_canonical_json(payload).encode("utf-8"))
 

@@ -16,13 +16,13 @@ Track M1–M5 + eng-review tasks T1–T15. Status: `done` | `in_progress` | `tod
 | M1.8 | GitHub Actions smoke + reproducibility check | done |
 | M1.9 | README M1 quick-start | done |
 
-## M2 — Stress engine (do not start until M1 green)
+## M2 — Stress engine (wedge: rate_shock_200bp)
 
 | ID | Task | Status |
 |---|---|---|
-| M2.1 | `rate_shock_200bp` overlay (wedge) | todo |
+| M2.1 | `rate_shock_200bp` overlay (wedge) | done |
 | M2.2 | Additional scenarios toward 9-scenario catalog | todo |
-| M2.3 | Unstub `--scenario` beyond base | todo |
+| M2.3 | Unstub `--scenario` beyond base | done |
 
 ## M3 — Bias injection
 

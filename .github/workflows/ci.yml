@@ -29,6 +29,14 @@ jobs:
         run: |
           uv run synth-fin generate --scenario base --n 100 --seed 42 --out /tmp/sf-out-2
 
+      - name: Generate rate_shock_200bp (run 1)
+        run: |
+          uv run synth-fin generate --scenario rate_shock_200bp --n 100 --seed 42 --out /tmp/sf-shock-1
+
+      - name: Generate rate_shock_200bp (run 2, reproducibility)
+        run: |
+          uv run synth-fin generate --scenario rate_shock_200bp --n 100 --seed 42 --out /tmp/sf-shock-2
+
       - name: Check config_hash + checksum match
         run: |
           python - <<'PY'
@@ -49,4 +57,16 @@ jobs:
           stages = {s["stage"]: s for s in m1["stages"]}
           assert stages["constraints.validate"]["status"] == "pass"
           print("reproducibility OK", m1["config_hash"][:16], m1["output_checksum"][:16])
+
+          s1 = json.loads(Path("/tmp/sf-shock-1/manifest.json").read_text())
+          s2 = json.loads(Path("/tmp/sf-shock-2/manifest.json").read_text())
+          assert s1["config_hash"] == s2["config_hash"]
+          assert s1["output_checksum"] == s2["output_checksum"]
+          shock_stages = {s["stage"]: s for s in s1["stages"]}
+          assert "stress.apply" in shock_stages
+          assert shock_stages["stress.apply"]["scenario"] == "rate_shock_200bp"
+          assert shock_stages["stress.apply"]["shock_bp"] == 200
+          assert shock_stages["stress.apply"]["policy"] == "clip"
+          assert s1["config_hash"] != m1["config_hash"]
+          print("shock reproducibility OK", s1["config_hash"][:16])
           PY

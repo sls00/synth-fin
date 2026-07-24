@@ -46,12 +46,57 @@ def test_generate_reproducible_checksum_same_env(tmp_path: Path):
 def test_scenario_stub_errors(tmp_path: Path):
     with pytest.raises(ConstraintError, match=r"\[cli\.scenario\]"):
         run_generate(
-            scenario="rate_shock_200bp",
+            scenario="unknown_scenario",
             n=10,
             seed=1,
             out=tmp_path / "x",
             seed_n=50,
         )
+
+
+def test_rate_shock_200bp_smoke(tmp_path: Path):
+    out = tmp_path / "shock"
+    result = run_generate(scenario="rate_shock_200bp", n=50, seed=42, out=out, seed_n=200)
+    manifest = json.loads(result["manifest_path"].read_text())
+    stages = {s["stage"]: s for s in manifest["stages"]}
+    assert "stress.apply" in stages
+    assert stages["stress.apply"]["scenario"] == "rate_shock_200bp"
+    assert stages["stress.apply"]["shock_bp"] == 200
+    assert stages["stress.apply"]["policy"] == "clip"
+    assert stages["constraints.validate"]["status"] == "pass"
+
+
+def test_rate_shock_reproducible(tmp_path: Path):
+    out1 = tmp_path / "a"
+    out2 = tmp_path / "b"
+    r1 = run_generate(scenario="rate_shock_200bp", n=50, seed=42, out=out1, seed_n=200)
+    r2 = run_generate(scenario="rate_shock_200bp", n=50, seed=42, out=out2, seed_n=200)
+    assert r1["manifest"]["config_hash"] == r2["manifest"]["config_hash"]
+    assert r1["manifest"]["output_checksum"] == r2["manifest"]["output_checksum"]
+
+
+def test_config_hash_differs_base_vs_shock(tmp_path: Path):
+    base = run_generate(scenario="base", n=50, seed=42, out=tmp_path / "base", seed_n=200)
+    shock = run_generate(
+        scenario="rate_shock_200bp", n=50, seed=42, out=tmp_path / "shock", seed_n=200
+    )
+    assert base["manifest"]["config_hash"] != shock["manifest"]["config_hash"]
+    assert base["manifest"]["output_checksum"] != shock["manifest"]["output_checksum"]
+
+
+def test_rate_shock_mean_rate_near_base_plus_200bp(tmp_path: Path):
+    import pandas as pd
+
+    from synth_fin.decimal_ctx import d_rate
+
+    base = run_generate(scenario="base", n=200, seed=7, out=tmp_path / "base", seed_n=200)
+    shock = run_generate(
+        scenario="rate_shock_200bp", n=200, seed=7, out=tmp_path / "shock", seed_n=200
+    )
+    base_rates = pd.read_csv(base["csv"])["interest_rate"].map(d_rate)
+    shock_rates = pd.read_csv(shock["csv"])["interest_rate"].map(d_rate)
+    delta = (shock_rates - base_rates).mean()
+    assert abs(float(delta) - 0.02) < 0.001
 
 
 def test_bias_stub_errors(tmp_path: Path):

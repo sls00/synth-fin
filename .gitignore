@@ -1,0 +1,32 @@
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+dist/
+build/
+
+# Secrets / local env
+.env
+.env.*
+
+# Freddie Mac MLPD raw + intermediate (redistribution-restricted loan-level files)
+data/raw/
+data/interim/
+*.pkl
+*.joblib
+
+# Keep published aggregates and small derived samples
+!data/aggregates/
+!data/aggregates/**
+!data/samples/
+!data/samples/**
+
+# OS
+.DS_Store
+Thumbs.db
+__pycache__/

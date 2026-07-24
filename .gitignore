@@ -29,6 +29,9 @@ data/interim/
 !data/cache/**/
 !data/cache/**/.gitignore
 
+# Private local reference (not for repo distribution)
+docs/factory/DARK_SOFTWARE_FACTORY_RESEARCH.md
+
 # OS
 .DS_Store
 Thumbs.db

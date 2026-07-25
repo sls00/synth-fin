@@ -1,4 +1,4 @@
-"""CLI: synth-fin generate (base + rate_shock_200bp scenarios).
+"""CLI: synth-fin generate and validate.
 
 Not a legal-compliance certification product.
 """
@@ -29,6 +29,7 @@ from synth_fin.manifest import ManifestBuilder, checksum_file, hash_uv_lock
 from synth_fin.schema import MONEY_FIELDS, SCHEMA_FIELD_NAMES
 from synth_fin.seed import load_seed
 from synth_fin.stress import KNOWN_SCENARIOS, apply_stress_overlay
+from synth_fin.validation import run_validate
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -223,6 +224,28 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Ignore Copula model cache and re-fit",
     )
+
+    validate = sub.add_parser(
+        "validate",
+        help="Validate a generated panel",
+        description=(
+            "Run machine-readable privacy, utility, and fidelity validation. "
+            + DISCLAIMER
+        ),
+    )
+    validate.add_argument(
+        "--in",
+        dest="input_dir",
+        type=Path,
+        required=True,
+        help="Generated directory containing deals.csv and manifest.json",
+    )
+    validate.add_argument(
+        "--out",
+        type=Path,
+        required=True,
+        help="Output validation.json path",
+    )
     return parser
 
 
@@ -255,6 +278,23 @@ def main(argv: list[str] | None = None) -> int:
         print(f"config_hash={result['manifest']['config_hash']}")
         print(f"output_checksum={result['manifest']['output_checksum']}")
         return 0
+
+    if args.command == "validate":
+        try:
+            result = run_validate(input_dir=args.input_dir, out=args.out)
+        except ConstraintError as exc:
+            print(f"ERROR {exc}", file=sys.stderr)
+            return 1
+        except KeyboardInterrupt:
+            print("ERROR [validation.interrupt] interrupted", file=sys.stderr)
+            return 1
+
+        print(DISCLAIMER)
+        print(f"Wrote {args.out}")
+        for name, pillar in result["pillars"].items():
+            print(f"{name}={pillar['state']}")
+        print(f"overall_state={result['overall_state']}")
+        return 1 if result["overall_state"] == "fail" else 0
 
     parser.error(f"unknown command {args.command}")
     return 2

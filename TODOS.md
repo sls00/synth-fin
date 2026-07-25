@@ -2,7 +2,7 @@
 
 Track M1–M5 + eng-review tasks T1–T15. Status: `done` | `in_progress` | `todo` | `blocked` | `deferred`.
 
-**Factory (remaining wedge + P5):** see [`docs/factory/FACTORY_EXECUTION_PLAN.md`](docs/factory/FACTORY_EXECUTION_PLAN.md) — **§0 approved as written 2026-07-25**; next up is Phase A (M3.1). Kickoffs: `M3_KICKOFF.md`, `M4_KICKOFF.md`, `M5_KICKOFF.md`, `P5_KICKOFF.md`.
+**Factory (remaining wedge + P5):** see [`docs/factory/FACTORY_EXECUTION_PLAN.md`](docs/factory/FACTORY_EXECUTION_PLAN.md) — **§0 approved as written 2026-07-25**; Phase A is merged and Phase B (M4) is implemented on its draft-PR branch. Kickoffs: `M3_KICKOFF.md`, `M4_KICKOFF.md`, `M5_KICKOFF.md`, `P5_KICKOFF.md`.
 
 ## M1 — Schema, constraints, base CLI
 
@@ -37,9 +37,9 @@ Track M1–M5 + eng-review tasks T1–T15. Status: `done` | `in_progress` | `tod
 
 | ID | Task | Status |
 |---|---|---|
-| M4.1 | Privacy / utility / fidelity suite | todo |
-| M4.2 | Hand-rolled MIA + canary (T6, T7) | todo |
-| M4.3 | Derived-ratio fidelity under stress (T9) | todo |
+| M4.1 | Privacy / utility / fidelity suite | done |
+| M4.2 | Hand-rolled MIA + canary (T6, T7) | done |
+| M4.3 | Derived-ratio fidelity under stress (T9) | done |
 
 ## M5 — FCA report + portfolio narrative
 
@@ -58,10 +58,10 @@ Track M1–M5 + eng-review tasks T1–T15. Status: `done` | `in_progress` | `tod
 | T3 | Extract `recompute_derived_fields()` shared utility | M1 | done |
 | T4 | Pin decimal context into `config_hash` | M1 | done |
 | T5 | Cache fitted Copula model artifact | M1 | done |
-| T6 | Hand-roll shadow-model MIA (not ART) | M4 | todo |
-| T7 | MIA sanity-check canary | M4 | todo |
+| T6 | Hand-roll shadow-model MIA (not ART) | M4 | done |
+| T7 | MIA sanity-check canary | M4 | done |
 | T8 | Literature-anchor threshold search | M0 | done |
-| T9 | Fidelity checks on derived ratios + stress tails | M4 | todo |
+| T9 | Fidelity checks on derived ratios + stress tails | M4 | done |
 | T10 | Freddie Mac redistribution/publication rights | M0 | done |
 | T11 | Name data-wrangling as own M0 checkpoint | M0 | done |
 | T12 | README hero chart (Success Criterion 7) | M5 | todo |

@@ -4,6 +4,8 @@ Paste everything below into a **fresh** agent session, cd'd into `/home/sls00/po
 
 **Factory context:** Phase A of [`docs/factory/FACTORY_EXECUTION_PLAN.md`](docs/factory/FACTORY_EXECUTION_PLAN.md). Open a **draft PR** on branch `feat/m3-bias-proxy-mild`; do not merge.
 
+**Model (locked):** **GPT 5.6 Sol** — select before pasting this kickoff (factory plan §2.4).
+
 ---
 
 You're starting **M3** for **synth-fin**: implement `proxy_discrimination_mild` bias injection with ground-truth manifest fields. M0–M2 are complete on `main` — do not re-litigate generator, rights, or stress overlay design.

@@ -10,11 +10,14 @@ import sys
 from decimal import Decimal
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from synth_fin import DISCLAIMER, __version__
+from synth_fin.bias import KNOWN_BIAS_PROFILES, apply_bias_profile
 from synth_fin.constraints import ConstraintError, validate_deals
 from synth_fin.decimal_ctx import apply_decimal_context
+from synth_fin.derived import recompute_derived_fields
 from synth_fin.generate import quantize_sampled_to_deals
 from synth_fin.generators.copula import (
     FIT_CONFIG,
@@ -26,8 +29,6 @@ from synth_fin.manifest import ManifestBuilder, checksum_file, hash_uv_lock
 from synth_fin.schema import MONEY_FIELDS, SCHEMA_FIELD_NAMES
 from synth_fin.seed import load_seed
 from synth_fin.stress import KNOWN_SCENARIOS, apply_stress_overlay
-
-import numpy as np
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -77,14 +78,20 @@ def run_generate(
             "cli.scenario",
             f"scenario={scenario!r} is unknown (known: {sorted(KNOWN_SCENARIOS)})",
         )
-    if bias_profile != "none":
+    if bias_profile not in KNOWN_BIAS_PROFILES:
         raise ConstraintError(
             "cli.bias_profile",
-            f"bias_profile={bias_profile!r} is not implemented in M1 "
-            f"(proxy_discrimination_mild → M3)",
+            f"bias_profile={bias_profile!r} is unknown "
+            f"(known: {sorted(KNOWN_BIAS_PROFILES)})",
         )
 
-    manifest.append_stage("cli.parse", scenario=scenario, n=n, seed=seed, bias_profile=bias_profile)
+    manifest.append_stage(
+        "cli.parse",
+        scenario=scenario,
+        n=n,
+        seed=seed,
+        bias_profile=bias_profile,
+    )
 
     seed_df, seed_source = load_seed(seed_n=seed_n, seed_rng=7)
     manifest.append_stage(
@@ -118,6 +125,17 @@ def run_generate(
         stress_params = stress_result.config_params()
         manifest.append_stage("stress.apply", **stress_result.manifest_facts())
 
+    bias_params: dict | None = None
+    bias_result = apply_bias_profile(bias_profile, deals, seed=seed)
+    if bias_result is not None:
+        deals = bias_result.deals
+        bias_params = bias_result.config_params()
+        manifest.append_stage("bias.apply", **bias_result.manifest_facts())
+        deals = pd.DataFrame(
+            recompute_derived_fields(row)
+            for row in deals.to_dict(orient="records")
+        )
+
     validate_deals(deals)
     manifest.append_stage("constraints.validate", n_checked=len(deals), status="pass")
 
@@ -140,6 +158,7 @@ def run_generate(
         seed_fingerprint=fp,
         uv_lock_hash=uv_lock_hash,
         stress_params=stress_params,
+        bias_params=bias_params,
     )
     manifest.set_fact("seed_source", seed_source)
     manifest.set_fact("money_fields", list(MONEY_FIELDS))
@@ -190,8 +209,8 @@ def build_parser() -> argparse.ArgumentParser:
     gen.add_argument(
         "--bias-profile",
         default="none",
-        choices=["none", "proxy_discrimination_mild"],
-        help="Bias profile (only 'none' implemented in M1)",
+        choices=sorted(KNOWN_BIAS_PROFILES),
+        help="Bias profile (none | proxy_discrimination_mild)",
     )
     gen.add_argument(
         "--seed-n",

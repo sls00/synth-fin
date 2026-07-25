@@ -99,13 +99,50 @@ def test_rate_shock_mean_rate_near_base_plus_200bp(tmp_path: Path):
     assert abs(float(delta) - 0.02) < 0.001
 
 
-def test_bias_stub_errors(tmp_path: Path):
+def test_unknown_bias_profile_errors(tmp_path: Path):
     with pytest.raises(ConstraintError, match=r"\[cli\.bias_profile\]"):
         run_generate(
             scenario="base",
             n=10,
             seed=1,
             out=tmp_path / "x",
-            bias_profile="proxy_discrimination_mild",
+            bias_profile="unknown_profile",
             seed_n=50,
         )
+
+
+def test_bias_profile_smoke_reproducible(tmp_path: Path):
+    kwargs = {
+        "scenario": "base",
+        "n": 100,
+        "seed": 42,
+        "bias_profile": "proxy_discrimination_mild",
+        "seed_n": 200,
+    }
+    first = run_generate(out=tmp_path / "bias-a", **kwargs)
+    second = run_generate(out=tmp_path / "bias-b", **kwargs)
+
+    assert first["manifest"]["config_hash"] == second["manifest"]["config_hash"]
+    assert first["manifest"]["output_checksum"] == second["manifest"]["output_checksum"]
+    stages = {stage["stage"]: stage for stage in first["manifest"]["stages"]}
+    bias_stage = stages["bias.apply"]
+    assert bias_stage["profile_id"] == "proxy_discrimination_mild"
+    assert bias_stage["affected_n"] == 25
+    assert 0.05 <= bias_stage["magnitude"] <= 0.10
+    assert stages["constraints.validate"]["status"] == "pass"
+
+
+def test_rate_shock_with_bias_passes_constraints(tmp_path: Path):
+    result = run_generate(
+        scenario="rate_shock_200bp",
+        n=50,
+        seed=42,
+        out=tmp_path / "shock-bias",
+        bias_profile="proxy_discrimination_mild",
+        seed_n=200,
+    )
+
+    stages = {stage["stage"]: stage for stage in result["manifest"]["stages"]}
+    assert stages["stress.apply"]["scenario"] == "rate_shock_200bp"
+    assert stages["bias.apply"]["profile_id"] == "proxy_discrimination_mild"
+    assert stages["constraints.validate"]["status"] == "pass"

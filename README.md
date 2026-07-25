@@ -2,16 +2,17 @@
 
 Synthetic financial-data generator for CRE model-risk validation — privacy-preserving deal-level panels with stress scenarios, bias-injection ground truth, and FCA-aligned privacy / utility / fidelity reporting.
 
-> **Status:** M2 wedge — `base` + `rate_shock_200bp` stress scenarios, constraints, manifest, CI smoke.
+> **Status:** M3 wedge — `base` + `rate_shock_200bp`, `proxy_discrimination_mild`, constraints, manifest, CI smoke.
 
 > **Disclaimer:** Not a legal-compliance certification product. Outputs are for research, demo, and model-validation tooling only.
 
-## Quick start (M1–M2)
+## Quick start (M1–M3)
 
 ```bash
 uv sync
 uv run synth-fin generate --scenario base --n 1000 --seed 42 --out /tmp/sf-base
 uv run synth-fin generate --scenario rate_shock_200bp --n 1000 --seed 42 --out /tmp/sf-shock
+uv run synth-fin generate --scenario base --bias-profile proxy_discrimination_mild --n 1000 --seed 42 --out /tmp/sf-bias
 ```
 
 Produces:
@@ -26,7 +27,15 @@ Produces:
 | `base` | Copula sample → quantize → derived recompute → validate |
 | `rate_shock_200bp` | Same Copula path as `base`, then +200bp parallel shift on `interest_rate` (clipped to bounds), DSCR compression with `dscr_floor=0.80` **clip** policy, shared `recompute_derived_fields()`, refreshed `risk_grade` / `elevated_credit_risk` |
 
-`--bias-profile proxy_discrimination_mild` is stubbed until M3.
+### Bias profile
+
+`--bias-profile proxy_discrimination_mild` selects the highest
+`floor(n/4)` rows by `minority_tract_pct` and resamples their
+`adverse_action_flag` at 11.5% rather than the 4% base probability. This is a
++7.5 percentage-point midpoint shift, represented by a logistic log-odds
+coefficient and recorded with the quartile rule, seed, affected count, and
+skip status in the `bias.apply` manifest stage. Use `--bias-profile none` (the
+default) for unchanged generation.
 
 ## M0 spike (prior checkpoint)
 
@@ -57,6 +66,7 @@ src/synth_fin/
   constraints.py     # fail-fast validator (named stages)
   derived.py         # recompute_derived_fields (single shared utility)
   stress/            # rate_shock_200bp overlay (M2 wedge)
+  bias/              # proxy_discrimination_mild overlay (M3 wedge)
   generators/copula.py
   seed/              # aggregate default + optional MLPD panel
   manifest.py        # ManifestBuilder + config_hash

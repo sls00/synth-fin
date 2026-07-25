@@ -70,6 +70,7 @@ class ManifestBuilder:
         seed_fingerprint: str,
         uv_lock_hash: str | None,
         stress_params: dict[str, Any] | None = None,
+        bias_params: dict[str, Any] | None = None,
     ) -> str:
         payload = {
             "seed": seed,
@@ -83,6 +84,8 @@ class ManifestBuilder:
             "uv_lock_hash": uv_lock_hash,
             "stress_params": stress_params,
         }
+        if bias_params is not None:
+            payload["bias_params"] = bias_params
         return _sha256_bytes(_canonical_json(payload).encode("utf-8"))
 
     def finalize(

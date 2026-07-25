@@ -30,7 +30,7 @@ Track M1–M5 + eng-review tasks T1–T15. Status: `done` | `in_progress` | `tod
 
 | ID | Task | Status |
 |---|---|---|
-| M3.1 | `proxy_discrimination_mild` + ground-truth manifest fields | todo |
+| M3.1 | `proxy_discrimination_mild` + ground-truth manifest fields | done |
 | M3.2 | Additional bias profiles (stretch) | deferred |
 
 ## M4 — Validation suite

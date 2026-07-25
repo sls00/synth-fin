@@ -4,6 +4,8 @@ Paste everything below into a **fresh** agent session, cd'd into `/home/sls00/po
 
 **Factory context:** Phase C of [`docs/factory/FACTORY_EXECUTION_PLAN.md`](docs/factory/FACTORY_EXECUTION_PLAN.md). **Prerequisite:** Phase B (M4) merged to `main`. Open a **draft PR** on branch `feat/m5-fca-report-narrative`.
 
+**Model (locked):** **Sonnet 5** — select before pasting this kickoff (factory plan §2.4).
+
 ---
 
 You're starting **M5** for **synth-fin**: FCA-structured HTML report, portfolio narrative, demo notebook. Completing this phase = **synth-fin wedge done** (pending P5 cross-repo).

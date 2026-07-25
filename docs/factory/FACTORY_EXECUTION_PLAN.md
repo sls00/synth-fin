@@ -19,6 +19,8 @@ Reply in chat with one of:
 
 Until approved, the lead orchestrator **must not** open phase branches or spawn implementation sessions.
 
+**Approval session model (locked):** **Opus 5**. Use a fresh agent session on Opus 5 to review this plan (and any `APPROVE FACTORY WITH EDITS` amendments) before the human posts §0 sign-off. Opus 5 is chosen for escalation judgment, two-layer bias-gate nuance, and scope-boundary enforcement — not raw coding speed.
+
 **Approval implies acceptance of:**
 
 1. **Done = Approach C wedge + P5**, not full 9-scenario / 3-profile / CTGAN catalog.  
@@ -26,6 +28,7 @@ Until approved, the lead orchestrator **must not** open phase branches or spawn 
 3. Four factory phases (§3), each = fresh context + kickoff + draft PR + green CI.  
 4. Human merges draft PRs; **final merge of the last draft PR** labels both projects complete.  
 5. Agents may not weaken tests/thresholds to force green.
+6. **Model routing** in §2.4 — hybrid assignment per gate/phase; do not substitute ad hoc.
 
 ---
 
@@ -84,7 +87,7 @@ Until approved, the lead orchestrator **must not** open phase branches or spawn 
 | Role | Who | Duty |
 |---|---|---|
 | **Approver** | Human | §0 sign-off; merge draft PRs; final “complete” label |
-| **Lead orchestrator** | Agent (fresh each phase start) | Open phase session via kickoff; enforce DoD; open **draft** PR; update `TODOS.md`; hand off |
+| **Lead orchestrator** | Agent (fresh each phase start; model per §2.4) | Open phase session via kickoff; enforce DoD; open **draft** PR; update `TODOS.md`; hand off |
 | **Implementer** | Same or child agent in phase session | Code + tests only inside phase scope |
 | **Verifier** | CI + optional review subagent | pytest, generate smoke, phase-specific gates |
 
@@ -108,7 +111,26 @@ Until approved, the lead orchestrator **must not** open phase branches or spawn 
 
 Optional cleanup PR on synth-fin after D: README link to ai-mrg-bench P5 (tiny; can fold into C if preferred).
 
-### 2.4 Definition of portfolio “complete”
+### 2.4 Model routing (locked — hybrid)
+
+Select the Cursor model **before** pasting the kickoff. One fresh session per phase; the model must match the row for that gate/phase.
+
+| Gate / phase | Cursor model | Rationale (summary) |
+|---|---|---|
+| **§0 approval review** | **Opus 5** | Deepest judgment on locked decisions, escalation vs gate-weakening, cross-phase dependencies |
+| **A — M3 bias** | **GPT 5.6 Sol** | Statistical bias gates, sampling-noise floors, deterministic + stochastic holdouts |
+| **B — M4 validate** | **GPT 5.6 Sol** | ML validation thresholds (TSTR/TRTS/KS/MIA), qualified-pass semantics |
+| **C — M5 report** | **Sonnet 5** | HTML/narrative, README hero, demo notebook; strong agentic repo workflow |
+| **D — P5 integration** | **Sonnet 5** | Cross-repo config/CI glue, fixture-hash gates, additive schema work |
+
+**Rules**
+
+1. Do **not** continue a prior phase's chat — always fresh context + kickoff paste.  
+2. Do **not** swap models mid-phase (orchestrator + implementer share the session model).  
+3. Phases A–B and C–D may use **different** models across phases; that is intentional (hybrid routing).  
+4. If a phase systematically fails thresholds, **escalate** per §4 — never downgrade model to force green or weaken gates.
+
+### 2.5 Definition of portfolio “complete”
 
 Both projects may be labeled **done / complete** when:
 
@@ -124,6 +146,8 @@ Both projects may be labeled **done / complete** when:
 ## 3. Phased work packages
 
 ### Phase A — M3 Bias injection (`proxy_discrimination_mild`)
+
+**Model:** **GPT 5.6 Sol** (see §2.4).
 
 **Goal.** Unstub `--bias-profile proxy_discrimination_mild`; record ground truth on threaded manifest; prove subgroup adverse-rate shift.
 
@@ -179,6 +203,8 @@ Pick the coefficient from the design range **on its merits** (+7.5pp midpoint is
 
 ### Phase B — M4 Validation suite
 
+**Model:** **GPT 5.6 Sol** (see §2.4).
+
 **Goal.** `synth-fin validate` implements privacy / utility / fidelity with design thresholds; hand-rolled MIA + canary; derived-ratio + stress-tail checks; qualified-pass rendering in machine-readable result.
 
 **Tasks**
@@ -219,6 +245,8 @@ uv run synth-fin validate --in /tmp/sf-val-shock --out /tmp/sf-val-shock/validat
 
 ### Phase C — M5 FCA report + portfolio narrative
 
+**Model:** **Sonnet 5** (see §2.4).
+
 **Goal.** `synth-fin report` → FCA-structured HTML; README hero (SC7); citation-rigor callout (T13); demo notebook; wire generate→validate→report path.
 
 **Tasks**
@@ -257,6 +285,8 @@ test -s /tmp/sf-demo/report.html
 ---
 
 ### Phase D — ai-mrg-bench P5 (T15 / SC6)
+
+**Model:** **Sonnet 5** (see §2.4).
 
 **Repo:** `/home/sls00/portfolio/ai-mrg-bench` (fresh context; different cwd).
 
@@ -323,7 +353,7 @@ CI must fail if panel bytes, row count, or `config_hash` drift without the fixtu
 
 ```text
 1. Confirm previous phase merged (or this is Phase A).
-2. Open NEW agent chat / context window.
+2. Open NEW agent chat / context window; select the locked model for this gate/phase (§2.4).
 3. Paste the phase kickoff file in full.
 4. Agent implements → runs DoD → updates TODOS.md.
 5. Agent opens DRAFT PR with Test plan evidence.
@@ -385,7 +415,7 @@ Paste the phase DoD commands from §3 into the PR body and check each box after 
 
 Full pasteable prompts: `M3_KICKOFF.md`, `M4_KICKOFF.md`, `M5_KICKOFF.md`, `P5_KICKOFF.md` at repo root (same pattern as `M0_KICKOFF.md` / `M1_KICKOFF.md`).
 
-Lead orchestrator **must** begin each phase by launching a fresh session and pasting that file — not by continuing a prior chat.
+Lead orchestrator **must** begin each phase by launching a fresh session on the §2.4 model and pasting that file — not by continuing a prior chat.
 
 ---
 
@@ -407,3 +437,4 @@ Lead orchestrator **must** begin each phase by launching a fresh session and pas
 | 2026-07-24 | Initial plan from design + eng-review + repo audit + factory research corpus |
 | 2026-07-24 | Kickoff prompts added: `M3_KICKOFF.md`, `M4_KICKOFF.md`, `M5_KICKOFF.md`, `P5_KICKOFF.md` |
 | 2026-07-24 | Pre-launch review: 5 gaps closed — (1) design SoT vendored to `docs/design/` (gitignored) and all absolute `~/.gstack` paths repointed; (2) M3 bias holdout given a two-layer numeric floor ([5pp,10pp] deterministic + >=3.0pp realized) replacing bare `>`; (3) Phase D drift gate pinned to the existing `fixture-hash` job + `manifests/*_fixture_manifest.yaml`, no cross-repo CI dependency; (4) Phase D placeholders resolved (`--n 5000`, `configs/synth_fin_cre_baseline.yaml`); (5) field-name drift fixed (`occupancy_pct`, removed non-existent `approval_binary`), stale CLI help text assigned to A7, stretch items marked `deferred` |
+| 2026-07-25 | Locked hybrid model routing (§2.4): Opus 5 for §0 approval review; GPT 5.6 Sol for Phases A–B; Sonnet 5 for Phases C–D; kickoffs updated |

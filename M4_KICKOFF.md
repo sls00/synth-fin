@@ -4,6 +4,8 @@ Paste everything below into a **fresh** agent session, cd'd into `/home/sls00/po
 
 **Factory context:** Phase B of [`docs/factory/FACTORY_EXECUTION_PLAN.md`](docs/factory/FACTORY_EXECUTION_PLAN.md). **Prerequisite:** Phase A (M3) merged to `main`. Open a **draft PR** on branch `feat/m4-validation-suite`.
 
+**Model (locked):** **GPT 5.6 Sol** — select before pasting this kickoff (factory plan §2.4).
+
 ---
 
 You're starting **M4** for **synth-fin**: privacy / utility / fidelity validation suite + `synth-fin validate` CLI. M3 bias injection must already be on `main`.

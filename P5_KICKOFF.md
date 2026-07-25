@@ -4,6 +4,8 @@ Paste everything below into a **fresh** agent session, cd'd into `/home/sls00/po
 
 **Factory context:** Phase D of [`docs/factory/FACTORY_EXECUTION_PLAN.md`](../synth-fin/docs/factory/FACTORY_EXECUTION_PLAN.md) (discovery copy lives in synth-fin). **Prerequisite:** Phase C merged to synth-fin `main`. Open a **draft PR** on branch `feat/p5-synth-fin-cre`.
 
+**Model (locked):** **Sonnet 5** — select before pasting this kickoff (factory plan §2.4).
+
 ---
 
 You're starting **P5** for **ai-mrg-bench**: additive CRE fair-lending demo using synth-fin `proxy_discrimination_mild` output. This **complements P4 BISG** — does **not** replace it.

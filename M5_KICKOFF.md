@@ -10,8 +10,8 @@ You're starting **M5** for **synth-fin**: FCA-structured HTML report, portfolio 
 
 ## Read first
 
-1. Design SoT — Success Criteria 3, 4, 7; FCA privacy/utility/fidelity structure (§9); persistent non-certification disclaimer.
-2. Test SoT — critical path: generate → validate → report; qualified-pass rendering; disclaimer present.
+1. Design SoT (`docs/design/DESIGN.md`, private local reference; if absent the Locked decisions table below is authoritative) — Success Criteria 3, 4, 7; FCA privacy/utility/fidelity structure (§9); persistent non-certification disclaimer.
+2. Test SoT (`docs/design/ENG_REVIEW_TEST_PLAN.md`, private local reference) — critical path: generate → validate → report; qualified-pass rendering; disclaimer present.
 3. `validation.json` schema from M4; `src/synth_fin/manifest.py`.
 
 ## Locked decisions

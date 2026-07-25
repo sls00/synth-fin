@@ -8,7 +8,7 @@ You're starting **M1** for **synth-fin**: deal-level schema, constraint validato
 
 ## Read first (in this order)
 
-1. Design (source of truth): `/home/sls00/.gstack/projects/synth-fin/sls00-unknown-design-20260724-004934.md` — especially Data Model, Engineering Review Decisions, Implementation Tasks, Approach C wedge scope.
+1. Design (source of truth): `docs/design/DESIGN.md` — especially Data Model, Engineering Review Decisions, Implementation Tasks, Approach C wedge scope.
 2. M0 outcomes: `README.md`, `docs/m0_rights_check.md`, `notebooks/00_spike_copula_fit.ipynb`, `data/samples/m0_spike_summary.json`.
 3. Reusable spike code to promote into `src/`: `notebooks/m0_helpers.py` (`GaussianCopula`, `recompute_derived_fields`, field coverage map, MLPD wrangler stub).
 

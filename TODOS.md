@@ -23,7 +23,7 @@ Track M1–M5 + eng-review tasks T1–T15. Status: `done` | `in_progress` | `tod
 | ID | Task | Status |
 |---|---|---|
 | M2.1 | `rate_shock_200bp` overlay (wedge) | done |
-| M2.2 | Additional scenarios toward 9-scenario catalog | todo |
+| M2.2 | Additional scenarios toward 9-scenario catalog | deferred |
 | M2.3 | Unstub `--scenario` beyond base | done |
 
 ## M3 — Bias injection
@@ -31,7 +31,7 @@ Track M1–M5 + eng-review tasks T1–T15. Status: `done` | `in_progress` | `tod
 | ID | Task | Status |
 |---|---|---|
 | M3.1 | `proxy_discrimination_mild` + ground-truth manifest fields | todo |
-| M3.2 | Additional bias profiles (stretch) | todo |
+| M3.2 | Additional bias profiles (stretch) | deferred |
 
 ## M4 — Validation suite
 

@@ -3,8 +3,9 @@
 **Status:** ⏳ **AWAITING HUMAN APPROVAL** — do not launch agents until §0 is signed.  
 **Mode:** Lit Level-4 factory (agents implement; humans review/merge draft PRs).  
 **Doctrine:** local private reference (`docs/factory/DARK_SOFTWARE_FACTORY_RESEARCH.md`, gitignored)  
-**Design SoT:** `/home/sls00/.gstack/projects/synth-fin/sls00-unknown-design-20260724-004934.md`  
-**Test SoT:** `/home/sls00/.gstack/projects/synth-fin/sls00-unknown-eng-review-test-plan-20260724-011600.md`
+**Design SoT:** [`docs/design/DESIGN.md`](../design/DESIGN.md) — private local reference (gitignored)  
+**Test SoT:** [`docs/design/ENG_REVIEW_TEST_PLAN.md`](../design/ENG_REVIEW_TEST_PLAN.md) — private local reference (gitignored)  
+**If SoT docs absent** (fresh clone): each kickoff's `Locked decisions` table is the tracked, authoritative mirror — see [`docs/design/README.md`](../design/README.md)
 
 ---
 
@@ -134,9 +135,9 @@ Both projects may be labeled **done / complete** when:
 | A2 | Thread through `generate` **after** stress, **before** final constraints; call shared `recompute_derived_fields` if needed |
 | A3 | Manifest stage `bias.apply` with `field`, `direction`, `magnitude`, `affected_n`, profile id, seed |
 | A4 | CLI: allow profile; reject unknown; `none` unchanged |
-| A5 | Tests: perturbation math, zero/one-row quartile edge (no div0 / silent skip), reproducibility with bias, config_hash includes bias params |
-| A6 | CI: dual-run generate with bias; checksum/`config_hash` match; stage facts asserted |
-| A7 | Update `TODOS.md` M3.1 → done; README stub note → live |
+| A5 | Tests: perturbation math **asserted in [5pp, 10pp]**, `affected_n == 250` at n=1000, zero/one-row quartile edge (no div0 / silent skip), reproducibility with bias, config_hash includes bias params |
+| A6 | CI: dual-run generate with bias; checksum/`config_hash` match; stage facts asserted; **realized subgroup delta >= 0.030** |
+| A7 | Update `TODOS.md` M3.1 → done; README stub note → live; **fix stale `--bias-profile` CLI help text** ("only 'none' implemented in M1") |
 
 **DoD commands**
 
@@ -145,9 +146,24 @@ uv sync --group dev
 uv run pytest -q
 uv run synth-fin generate --scenario base --bias-profile proxy_discrimination_mild --n 1000 --seed 42 --out /tmp/sf-bias-1
 uv run synth-fin generate --scenario base --bias-profile proxy_discrimination_mild --n 1000 --seed 42 --out /tmp/sf-bias-2
-# assert config_hash + checksum equal; manifest.bias.apply.affected_n > 0
-# assert adverse rate in top minority quartile > bottom (documented delta)
+# assert config_hash + checksum equal; manifest.bias.apply.affected_n == 250
+# assert realized rate(top quartile) - rate(bottom quartile) >= 0.030  (see Bias gate thresholds)
 ```
+
+
+**Bias gate thresholds (locked — two-layer).** The design pins a **+5–10pp shift on the sampled *probability*** for top-quartile rows. That is *not* the realized rate delta, so the holdout is split:
+
+| Layer | Assertion | Where | Rationale |
+|---|---|---|---|
+| Deterministic | `0.05 <= mean(p_after - p_before) <= 0.10` across perturbed rows | unit test | Exact mechanism check; zero sampling noise |
+| Deterministic | `affected_n == 250` at `--n 1000` | unit test + manifest | Top quartile of 1000 rows |
+| Stochastic | realized `rate(top_quartile) - rate(bottom_quartile) >= 0.030` at `--n 1000 --seed 42` | CI end-to-end | Floor, **not** `> 0`; ~±2.5pp sampling noise on 250 rows |
+
+`>= 0.030` is a **floor, not a target** — do not tune the coefficient to just clear it, and do not lower it to force green (plan §2.2 rule 3).
+
+**Base-rate context (verified against `src/synth_fin/generate.py`).** `adverse_action_flag` is currently sampled at a **4% base rate** (`int(rng.random() < 0.04)`), and the design SoT separately flags rare-event metric stability as a risk. A +5–10pp probability shift therefore takes the top quartile from ~4% to ~9–14% while the bottom stays ~4%, so the realized delta *should* land near the shift itself. At 250 rows/quartile the sampling std of that delta is ~2.4pp, so a coefficient at the very bottom of the design range (+5pp) leaves thin margin over the 3.0pp floor.
+
+Pick the coefficient from the design range **on its merits** (+7.5pp midpoint is the sensible default), *then* measure the realized delta at seed 42. If it lands below 3.0pp, **escalate for a design amendment** — do not raise the coefficient to clear the gate. `--seed 42` makes this deterministic, so the check is reproducible rather than flaky.
 
 **Eval / holdouts**
 
@@ -172,7 +188,7 @@ uv run synth-fin generate --scenario base --bias-profile proxy_discrimination_mi
 | B1 | `validate` CLI: input = generated dir (CSV + manifest); emit `validation.json` |
 | B2 | Utility: TSTR AUC Δ vs train-on-seed on `elevated_credit_risk` (logistic); target ±0.05 |
 | B3 | Utility: TRTS Spearman ρ ≥ 0.80 on key features (document set) |
-| B4 | Fidelity: KS on NOI/DSCR/LTV/occupancy; Frobenius corr distance within declared tol; **include derived ratios**; stress-tail notes for `rate_shock_200bp` |
+| B4 | Fidelity: KS on `noi`/`dscr`/`ltv`/`occupancy_pct`; Frobenius corr distance within declared tol; **include derived ratios**; stress-tail notes for `rate_shock_200bp` |
 | B5 | Privacy: NN distance / no exact seed match; hand-rolled shadow MIA (T6); **canary first** (T7) |
 | B6 | Per-pillar `pass` / `fail` / `qualified_pass`; non-zero exit only on hard fail policy (document) |
 | B7 | Tests + CI job invoking validate on fresh generate artifact |
@@ -250,12 +266,12 @@ test -s /tmp/sf-demo/report.html
 
 | Ticket | Work |
 |---|---|
-| D1 | Documented regeneration: run synth-fin CLI; commit `data/synthetic_cre/` panel + manifest (+ README) |
+| D1 | Documented regeneration at **`--n 5000 --seed 42`**; commit `data/synthetic_cre/` panel + manifest (+ README) + `manifests/synth_fin_cre_fixture_manifest.yaml` |
 | D2 | `configs/feature_mapping_synth_fin_cre.yaml` (+ registry entries as needed) |
-| D3 | Run config YAML for workbench validate path (or thin notebook **plus** CLI) |
+| D3 | Run config **`configs/synth_fin_cre_baseline.yaml`** for workbench validate path (or thin notebook **plus** CLI) |
 | D4 | Protected attribute: geography proxy (e.g. binned `minority_tract_pct` or quintile) — **not** sex/BISG |
 | D5 | Schema for P5 summary if needed (additive; do not break German Credit `const:sex` report schema) |
-| D6 | Tests marked `phase5` (or project convention) + CI label/`-m` floor |
+| D6 | Tests marked `phase5` + CI label/`-m` floor; generalize `scripts/check_fixture_hashes.sh` to glob `manifests/*_fixture_manifest.yaml` so the existing `fixture-hash` job gates P5 |
 | D7 | README: P5 section; explicit “complements P4, does not replace” |
 | D8 | Optional synth-fin README cross-link PR |
 
@@ -264,9 +280,34 @@ test -s /tmp/sf-demo/report.html
 ```bash
 uv sync --all-extras --dev
 uv run pytest -q -m phase5   # or agreed marker
-uv run workbench validate run --config configs/<p5_config>.yaml --output-dir artifacts/synth_fin_cre_p5/
+uv run workbench validate run --config configs/synth_fin_cre_baseline.yaml --output-dir artifacts/synth_fin_cre_p5/
+bash scripts/check_fixture_hashes.sh   # must cover the P5 panel, not just german_credit
 # bias battery summary exists; protected_attribute != surname/BISG path
 ```
+
+
+**Locked P5 parameters (no placeholders).**
+
+| Param | Value | Why |
+|---|---|---|
+| Panel size | `--n 5000` | 1,250 rows/quartile for stable subgroup stats; ~5× german_credit fixture scale, still <1 MB |
+| Seed | `42` | Matches existing fixture convention (`fixture_version`/`seed: 42`) |
+| Scenario / bias | `base` + `proxy_discrimination_mild` | Wedge profile, no new bias math |
+| Panel path | `data/synthetic_cre/deals.csv` + `manifest.json` | Mirrors flat `data/*.csv` fixture convention |
+| Feature mapping | `configs/feature_mapping_synth_fin_cre.yaml` | Mirrors `feature_mapping_german_credit.yaml` |
+| Run config | `configs/synth_fin_cre_baseline.yaml` | Mirrors `german_credit_baseline.yaml` |
+| Test marker | `phase5` | Extends `phase0`–`phase4` in `pyproject.toml` |
+
+**Panel drift gate (locked).** Reuse ai-mrg-bench's **existing** fixture-integrity pattern; do **not** add a cross-repo CI dependency on synth-fin:
+
+| Artifact | Requirement |
+|---|---|
+| `manifests/synth_fin_cre_fixture_manifest.yaml` | New; same shape as `german_credit_fixture_manifest.yaml` (`fixture_version`, `seed`, `files[].{path,role,rows,sha256}`) |
+| `scripts/check_fixture_hashes.sh` | Generalize from the hardcoded `german_credit` manifest path to iterate `manifests/*_fixture_manifest.yaml` |
+| CI job `fixture-hash` | **Already exists** and runs that script — no new job required; it gates P5 once the new manifest is listed |
+| `config_hash` | Pin synth-fin's panel `config_hash` in the P5 fixture manifest; a `phase5` test asserts the committed `manifest.json` still carries it |
+
+CI must fail if panel bytes, row count, or `config_hash` drift without the fixture manifest being regenerated. Regeneration is a deliberate reviewed act, never automatic.
 
 **Eval / holdouts**
 
@@ -365,3 +406,4 @@ Lead orchestrator **must** begin each phase by launching a fresh session and pas
 |---|---|
 | 2026-07-24 | Initial plan from design + eng-review + repo audit + factory research corpus |
 | 2026-07-24 | Kickoff prompts added: `M3_KICKOFF.md`, `M4_KICKOFF.md`, `M5_KICKOFF.md`, `P5_KICKOFF.md` |
+| 2026-07-24 | Pre-launch review: 5 gaps closed — (1) design SoT vendored to `docs/design/` (gitignored) and all absolute `~/.gstack` paths repointed; (2) M3 bias holdout given a two-layer numeric floor ([5pp,10pp] deterministic + >=3.0pp realized) replacing bare `>`; (3) Phase D drift gate pinned to the existing `fixture-hash` job + `manifests/*_fixture_manifest.yaml`, no cross-repo CI dependency; (4) Phase D placeholders resolved (`--n 5000`, `configs/synth_fin_cre_baseline.yaml`); (5) field-name drift fixed (`occupancy_pct`, removed non-existent `approval_binary`), stale CLI help text assigned to A7, stretch items marked `deferred` |

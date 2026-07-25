@@ -31,6 +31,8 @@ data/interim/
 
 # Private local reference (not for repo distribution)
 docs/factory/DARK_SOFTWARE_FACTORY_RESEARCH.md
+docs/design/DESIGN.md
+docs/design/ENG_REVIEW_TEST_PLAN.md
 
 # OS
 .DS_Store

@@ -6,7 +6,7 @@ Paste everything below into a fresh Claude Code session, cd'd into `/home/sls00/
 
 You're starting the M0 spike for **synth-fin**, a synthetic financial-data generator for CRE model-risk validation. This is a from-scratch repo (currently empty, not yet git-initialized). Full design context — problem statement, personas, regulatory grounding, the full stress-scenario and bias-profile catalogs, and every decision made during design/engineering review — lives at:
 
-`/home/sls00/.gstack/projects/synth-fin/sls00-unknown-design-20260724-004934.md`
+`docs/design/DESIGN.md`
 
 **Read that file in full before writing any code.** It is the source of truth; everything below is a compressed briefing, not a replacement.
 

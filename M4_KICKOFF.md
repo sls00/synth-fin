@@ -10,8 +10,8 @@ You're starting **M4** for **synth-fin**: privacy / utility / fidelity validatio
 
 ## Read first
 
-1. Design SoT: `/home/sls00/.gstack/projects/synth-fin/sls00-unknown-design-20260724-004934.md` — §5 thresholds, M4 milestone, T6/T7/T9, field-coverage honesty.
-2. Test SoT: `/home/sls00/.gstack/projects/synth-fin/sls00-unknown-eng-review-test-plan-20260724-011600.md` — validate edge cases, MIA leakage, partial pillar results.
+1. Design SoT: `docs/design/DESIGN.md` *(private local reference; if absent, the Locked decisions table below is authoritative)* — §5 thresholds, M4 milestone, T6/T7/T9, field-coverage honesty.
+2. Test SoT: `docs/design/ENG_REVIEW_TEST_PLAN.md` *(private local reference)* — validate edge cases, MIA leakage, partial pillar results.
 3. M0 anchors: `README.md` M0 table, `data/samples/m0_spike_summary.json`, `notebooks/00_spike_copula_fit.ipynb`.
 4. Code: `src/synth_fin/manifest.py`, `src/synth_fin/seed/`, `src/synth_fin/generators/copula.py`.
 
@@ -21,7 +21,7 @@ You're starting **M4** for **synth-fin**: privacy / utility / fidelity validatio
 |---|---|
 | Utility target | **`elevated_credit_risk`** (not sparse `default_flag`) — logistic TSTR; AUC Δ within ±0.05 |
 | TRTS | Spearman ρ ≥ 0.80 on documented key features |
-| Fidelity | KS on NOI/DSCR/LTV/occupancy; Frobenius corr distance; **include derived ratios**; stress-tail notes for `rate_shock_200bp` |
+| Fidelity | KS on `noi`/`dscr`/`ltv`/`occupancy_pct` (exact schema field names); Frobenius corr distance; **include derived ratios**; stress-tail notes for `rate_shock_200bp` |
 | Privacy | NN distance / no exact seed match; **hand-rolled shadow MIA** (~30 lines sklearn, not IBM ART) |
 | MIA canary (T7) | Prove shadow classifier works on planted leak before trusting ≤0.55 on real data |
 | Pillar states | `pass` / `fail` / `qualified_pass` — partial results must not crash |

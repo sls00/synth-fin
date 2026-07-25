@@ -2,7 +2,7 @@
 
 Synthetic financial-data generator for CRE model-risk validation — privacy-preserving deal-level panels with stress scenarios, bias-injection ground truth, and FCA-aligned privacy / utility / fidelity reporting.
 
-> **Status:** wedge complete (pending P5) — generation, stress overlay, bias injection, machine-readable privacy / utility / fidelity validation, and the FCA HTML report all ship end-to-end. Cross-repo `ai-mrg-bench` integration (P5) is tracked separately in [`TODOS.md`](TODOS.md).
+> **Status:** portfolio complete — generation, stress overlay, bias injection, machine-readable privacy / utility / fidelity validation, and the FCA HTML report all ship end-to-end. Cross-repo `ai-mrg-bench` P5 integration ([sls00/ai-mrg-bench#13](https://github.com/sls00/ai-mrg-bench/pull/13)) is merged; see [`TODOS.md`](TODOS.md).
 
 > **Disclaimer:** Not a legal-compliance certification product. Outputs are for research, demo, and model-validation tooling only.
 

@@ -2,7 +2,7 @@
 
 Track M1–M5 + eng-review tasks T1–T15. Status: `done` | `in_progress` | `todo` | `blocked` | `deferred`.
 
-**Factory (remaining wedge + P5):** see [`docs/factory/FACTORY_EXECUTION_PLAN.md`](docs/factory/FACTORY_EXECUTION_PLAN.md) — **§0 approved as written 2026-07-25**; Phases A (M3) and B (M4) are merged to `main`; Phase C (M5) is implemented on its draft-PR branch (`feat/m5-fca-report-narrative`). Only Phase D (P5, in `ai-mrg-bench`) remains. Kickoffs: `M3_KICKOFF.md`, `M4_KICKOFF.md`, `M5_KICKOFF.md`, `P5_KICKOFF.md`.
+**Factory:** see [`docs/factory/FACTORY_EXECUTION_PLAN.md`](docs/factory/FACTORY_EXECUTION_PLAN.md) — **§0 approved as written 2026-07-25**; all four phases merged: A (M3), B (M4), C (M5) to `synth-fin` `main`, and D (P5) to [`ai-mrg-bench` `main`](https://github.com/sls00/ai-mrg-bench/pull/13). Both projects are portfolio-complete per plan §2.5/§8. Kickoffs: `M3_KICKOFF.md`, `M4_KICKOFF.md`, `M5_KICKOFF.md`, `P5_KICKOFF.md`.
 
 ## M1 — Schema, constraints, base CLI
 
@@ -67,4 +67,4 @@ Track M1–M5 + eng-review tasks T1–T15. Status: `done` | `in_progress` | `tod
 | T12 | README hero chart (Success Criterion 7) | M5 | done |
 | T13 | README citation-rigor callout | M5 | done |
 | T14 | Create TODOS.md at M1 | M1 | done |
-| T15 | ai-mrg-bench P5 integration (Success Criterion 6) | post-wedge | todo |
+| T15 | ai-mrg-bench P5 integration (Success Criterion 6) | post-wedge | done |

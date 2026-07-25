@@ -1,6 +1,6 @@
 # Factory Execution Plan — synth-fin wedge + ai-mrg-bench P5
 
-**Status:** ✅ **APPROVED AS WRITTEN** (2026-07-25) — §0 signed; launch unblocked at Phase A.  
+**Status:** ✅ **COMPLETE** (2026-07-25) — all four phases (A–D) merged; both `synth-fin` and `ai-mrg-bench` are portfolio-complete per §2.5/§8.  
 **Mode:** Lit Level-4 factory (agents implement; humans review/merge draft PRs).  
 **Doctrine:** local private reference (`docs/factory/DARK_SOFTWARE_FACTORY_RESEARCH.md`, gitignored)  
 **Design SoT:** [`docs/design/DESIGN.md`](../design/DESIGN.md) — private local reference (gitignored)  
@@ -423,12 +423,12 @@ Lead orchestrator **must** begin each phase by launching a fresh session on the 
 
 ## 8. Post-completion checklist (human)
 
-- [ ] All four draft PRs merged  
-- [ ] synth-fin README status → complete (wedge + linked P5)  
-- [ ] ai-mrg-bench README lists P5 with CI  
+- [x] All four draft PRs merged — [synth-fin#10](https://github.com/sls00/synth-fin/pull/10) (M3), [synth-fin#11](https://github.com/sls00/synth-fin/pull/11) (M4), [synth-fin#12](https://github.com/sls00/synth-fin/pull/12) (M5), [ai-mrg-bench#13](https://github.com/sls00/ai-mrg-bench/pull/13) (P5)  
+- [x] synth-fin README status → complete (wedge + linked P5)  
+- [x] ai-mrg-bench README lists P5 with CI  
 - [ ] Tag or release notes optional  
-- [ ] Stretch backlog left in `TODOS.md` as `deferred`  
-- [ ] Archive factory status: **COMPLETE** in this file header  
+- [x] Stretch backlog left in `TODOS.md` as `deferred`  
+- [x] Archive factory status: **COMPLETE** in this file header  
 
 ---
 
@@ -441,3 +441,4 @@ Lead orchestrator **must** begin each phase by launching a fresh session on the 
 | 2026-07-24 | Pre-launch review: 5 gaps closed — (1) design SoT vendored to `docs/design/` (gitignored) and all absolute `~/.gstack` paths repointed; (2) M3 bias holdout given a two-layer numeric floor ([5pp,10pp] deterministic + >=3.0pp realized) replacing bare `>`; (3) Phase D drift gate pinned to the existing `fixture-hash` job + `manifests/*_fixture_manifest.yaml`, no cross-repo CI dependency; (4) Phase D placeholders resolved (`--n 5000`, `configs/synth_fin_cre_baseline.yaml`); (5) field-name drift fixed (`occupancy_pct`, removed non-existent `approval_binary`), stale CLI help text assigned to A7, stretch items marked `deferred` |
 | 2026-07-25 | Locked hybrid model routing (§2.4): Opus 5 for §0 approval review; GPT 5.6 Sol for Phases A–B; Sonnet 5 for Phases C–D; kickoffs updated |
 | 2026-07-25 | §0 signed `APPROVE FACTORY AS WRITTEN` (no edits); status → approved; Phase A launch unblocked |
+| 2026-07-25 | Phase D ([ai-mrg-bench#13](https://github.com/sls00/ai-mrg-bench/pull/13)) merged with green CI; all four phases (A–D) complete; §8 post-completion checklist closed out; status → **COMPLETE** |

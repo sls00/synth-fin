@@ -8,8 +8,8 @@ You're starting **M2** for **synth-fin**: stress-scenario engine, with wedge-cri
 
 ## Read first (in this order)
 
-1. Design (source of truth): `/home/sls00/.gstack/projects/synth-fin/sls00-unknown-design-20260724-004934.md` — Approach C wedge scope, eng decisions #1–#5, Success Criterion 1, derived-field DRY (#3), outside-voice #6 (derived ratios under stress).
-2. Eng test plan: `/home/sls00/.gstack/projects/synth-fin/sls00-unknown-eng-review-test-plan-20260724-011600.md` — especially `rate_shock_200bp` / `dscr_floor` expectations.
+1. Design (source of truth): `docs/design/DESIGN.md` — Approach C wedge scope, eng decisions #1–#5, Success Criterion 1, derived-field DRY (#3), outside-voice #6 (derived ratios under stress).
+2. Eng test plan: `docs/design/ENG_REVIEW_TEST_PLAN.md` — especially `rate_shock_200bp` / `dscr_floor` expectations.
 3. Repo state: `README.md`, `TODOS.md`, `M1_KICKOFF.md` (historical), merged PR https://github.com/sls00/synth-fin/pull/1.
 4. Implementation to extend (do not fork parallel paths):
    - `src/synth_fin/cli.py` — unstub `--scenario rate_shock_200bp`

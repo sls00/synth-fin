@@ -161,3 +161,45 @@ jobs:
                   assert {"noi", "dscr", "ltv", "debt_yield"} == set(tail["fields"])
               print(scenario, result["overall_state"])
           PY
+
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Sync (pinned lockfile)
+        run: uv sync --group dev
+
+      - name: Generate demo bias panel, validate, and report
+        run: |
+          uv run synth-fin generate --scenario base --bias-profile proxy_discrimination_mild --n 1000 --seed 42 --out /tmp/sf-demo
+          uv run synth-fin validate --in /tmp/sf-demo --out /tmp/sf-demo/validation.json
+          uv run synth-fin report --in /tmp/sf-demo --out /tmp/sf-demo/report.html
+          test -s /tmp/sf-demo/report.html
+
+      - name: Assert report structure and persistent disclaimer
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          html = Path("/tmp/sf-demo/report.html").read_text(encoding="utf-8")
+          assert html.count("Not a legal-compliance certification product") == 2
+          for heading in ("<h3>Privacy", "<h3>Utility", "<h3>Fidelity"):
+              assert heading in html
+          assert 'src="data:image/png;base64,' in html, "bias subgroup chart missing"
+          assert "proxy_discrimination_mild" in html
+          print("report smoke OK", len(html), "bytes")
+          PY
+
+      - name: Report without a bias profile still renders (not-applicable path)
+        run: |
+          uv run synth-fin generate --scenario base --n 200 --seed 42 --out /tmp/sf-demo-nobias
+          uv run synth-fin validate --in /tmp/sf-demo-nobias --out /tmp/sf-demo-nobias/validation.json
+          uv run synth-fin report --in /tmp/sf-demo-nobias --out /tmp/sf-demo-nobias/report.html
+          test -s /tmp/sf-demo-nobias/report.html
+          grep -q "No bias profile applied in this run" /tmp/sf-demo-nobias/report.html

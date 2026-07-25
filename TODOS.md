@@ -2,7 +2,7 @@
 
 Track M1–M5 + eng-review tasks T1–T15. Status: `done` | `in_progress` | `todo` | `blocked` | `deferred`.
 
-**Factory (remaining wedge + P5):** see [`docs/factory/FACTORY_EXECUTION_PLAN.md`](docs/factory/FACTORY_EXECUTION_PLAN.md) — **§0 approved as written 2026-07-25**; Phase A is merged and Phase B (M4) is implemented on its draft-PR branch. Kickoffs: `M3_KICKOFF.md`, `M4_KICKOFF.md`, `M5_KICKOFF.md`, `P5_KICKOFF.md`.
+**Factory (remaining wedge + P5):** see [`docs/factory/FACTORY_EXECUTION_PLAN.md`](docs/factory/FACTORY_EXECUTION_PLAN.md) — **§0 approved as written 2026-07-25**; Phases A (M3) and B (M4) are merged to `main`; Phase C (M5) is implemented on its draft-PR branch (`feat/m5-fca-report-narrative`). Only Phase D (P5, in `ai-mrg-bench`) remains. Kickoffs: `M3_KICKOFF.md`, `M4_KICKOFF.md`, `M5_KICKOFF.md`, `P5_KICKOFF.md`.
 
 ## M1 — Schema, constraints, base CLI
 
@@ -45,9 +45,9 @@ Track M1–M5 + eng-review tasks T1–T15. Status: `done` | `in_progress` | `tod
 
 | ID | Task | Status |
 |---|---|---|
-| M5.1 | FCA HTML report | todo |
-| M5.2 | README hero chart (T12 / Success Criterion 7) | todo |
-| M5.3 | Demo notebook | todo |
+| M5.1 | FCA HTML report | done |
+| M5.2 | README hero chart (T12 / Success Criterion 7) | done |
+| M5.3 | Demo notebook | done |
 
 ## Eng-review tasks (T1–T15)
 
@@ -64,7 +64,7 @@ Track M1–M5 + eng-review tasks T1–T15. Status: `done` | `in_progress` | `tod
 | T9 | Fidelity checks on derived ratios + stress tails | M4 | done |
 | T10 | Freddie Mac redistribution/publication rights | M0 | done |
 | T11 | Name data-wrangling as own M0 checkpoint | M0 | done |
-| T12 | README hero chart (Success Criterion 7) | M5 | todo |
-| T13 | README citation-rigor callout | M5 | todo |
+| T12 | README hero chart (Success Criterion 7) | M5 | done |
+| T13 | README citation-rigor callout | M5 | done |
 | T14 | Create TODOS.md at M1 | M1 | done |
 | T15 | ai-mrg-bench P5 integration (Success Criterion 6) | post-wedge | todo |

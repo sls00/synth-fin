@@ -1,0 +1,10 @@
+{
+  "affected_n": 250,
+  "bottom_quartile_rate": 0.032,
+  "coefficient": 1.1373983137032657,
+  "delta_pp": 7.6,
+  "outcome_field": "adverse_action_flag",
+  "profile_id": "proxy_discrimination_mild",
+  "proxy_field": "minority_tract_pct",
+  "top_quartile_rate": 0.108
+}

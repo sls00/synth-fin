@@ -26,6 +26,7 @@ from synth_fin.generators.copula import (
     seed_data_fingerprint,
 )
 from synth_fin.manifest import ManifestBuilder, checksum_file, hash_uv_lock
+from synth_fin.report import run_report
 from synth_fin.schema import MONEY_FIELDS, SCHEMA_FIELD_NAMES
 from synth_fin.seed import load_seed
 from synth_fin.stress import KNOWN_SCENARIOS, apply_stress_overlay
@@ -246,6 +247,28 @@ def build_parser() -> argparse.ArgumentParser:
         required=True,
         help="Output validation.json path",
     )
+
+    report = sub.add_parser(
+        "report",
+        help="Render the FCA-structured HTML report",
+        description=(
+            "Render an HTML privacy / utility / fidelity report from a validated "
+            "generated directory. " + DISCLAIMER
+        ),
+    )
+    report.add_argument(
+        "--in",
+        dest="input_dir",
+        type=Path,
+        required=True,
+        help="Generated directory containing deals.csv, manifest.json, validation.json",
+    )
+    report.add_argument(
+        "--out",
+        type=Path,
+        required=True,
+        help="Output report.html path",
+    )
     return parser
 
 
@@ -295,6 +318,21 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{name}={pillar['state']}")
         print(f"overall_state={result['overall_state']}")
         return 1 if result["overall_state"] == "fail" else 0
+
+    if args.command == "report":
+        try:
+            result = run_report(input_dir=args.input_dir, out=args.out)
+        except ConstraintError as exc:
+            print(f"ERROR {exc}", file=sys.stderr)
+            return 1
+        except KeyboardInterrupt:
+            print("ERROR [report.interrupt] interrupted", file=sys.stderr)
+            return 1
+
+        print(DISCLAIMER)
+        print(f"Wrote {result['out']}")
+        print(f"overall_state={result['overall_state']}")
+        return 0
 
     parser.error(f"unknown command {args.command}")
     return 2

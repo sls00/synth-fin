@@ -37,9 +37,18 @@ jobs:
         run: |
           uv run synth-fin generate --scenario rate_shock_200bp --n 100 --seed 42 --out /tmp/sf-shock-2
 
+      - name: Generate proxy_discrimination_mild (run 1)
+        run: |
+          uv run synth-fin generate --scenario base --bias-profile proxy_discrimination_mild --n 1000 --seed 42 --out /tmp/sf-bias-1
+
+      - name: Generate proxy_discrimination_mild (run 2, reproducibility)
+        run: |
+          uv run synth-fin generate --scenario base --bias-profile proxy_discrimination_mild --n 1000 --seed 42 --out /tmp/sf-bias-2
+
       - name: Check config_hash + checksum match
         run: |
           python - <<'PY'
+          import csv
           import json
           from pathlib import Path
 
@@ -69,4 +78,36 @@ jobs:
           assert shock_stages["stress.apply"]["policy"] == "clip"
           assert s1["config_hash"] != m1["config_hash"]
           print("shock reproducibility OK", s1["config_hash"][:16])
+
+          bias1 = json.loads(Path("/tmp/sf-bias-1/manifest.json").read_text())
+          bias2 = json.loads(Path("/tmp/sf-bias-2/manifest.json").read_text())
+          assert bias1["config_hash"] == bias2["config_hash"]
+          assert bias1["output_checksum"] == bias2["output_checksum"]
+          assert Path("/tmp/sf-bias-1/deals.csv").read_bytes() == Path(
+              "/tmp/sf-bias-2/deals.csv"
+          ).read_bytes()
+          bias_stages = {stage["stage"]: stage for stage in bias1["stages"]}
+          bias_stage = bias_stages["bias.apply"]
+          assert bias_stage["profile_id"] == "proxy_discrimination_mild"
+          assert bias_stage["field"] == "adverse_action_flag"
+          assert bias_stage["direction"] == "increase"
+          assert 0.05 <= bias_stage["magnitude"] <= 0.10
+          assert bias_stage["affected_n"] == 250
+          assert bias1["config_hash"] != m1["config_hash"]
+
+          with Path("/tmp/sf-bias-1/deals.csv").open(newline="") as handle:
+              rows = list(csv.DictReader(handle))
+          ranked = sorted(
+              enumerate(rows),
+              key=lambda item: (-float(item[1]["minority_tract_pct"]), item[0]),
+          )
+          top = [int(row["adverse_action_flag"]) for _, row in ranked[:250]]
+          bottom = [int(row["adverse_action_flag"]) for _, row in ranked[-250:]]
+          subgroup_delta = sum(top) / len(top) - sum(bottom) / len(bottom)
+          assert subgroup_delta >= 0.030, subgroup_delta
+          print(
+              "bias reproducibility and subgroup gate OK",
+              bias1["config_hash"][:16],
+              f"delta={subgroup_delta:.3f}",
+          )
           PY

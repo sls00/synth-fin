@@ -58,6 +58,30 @@ def test_config_hash_changes_with_stress_params():
     assert h_base != h_shock
 
 
+def test_config_hash_changes_with_bias_params():
+    apply_decimal_context()
+    base = dict(
+        seed=42,
+        n=1000,
+        scenario="base",
+        bias_profile="proxy_discrimination_mild",
+        fit_config=FIT_CONFIG,
+        seed_fingerprint="abc123",
+        uv_lock_hash="lockhash",
+    )
+    params = {
+        "coefficient": 1.1373983137032657,
+        "quartile_rule": "top floor(n/4)",
+        "seed": 42,
+    }
+    changed = {**params, "coefficient": 1.2}
+
+    h_mild = ManifestBuilder().compute_config_hash(bias_params=params, **base)
+    h_changed = ManifestBuilder().compute_config_hash(bias_params=changed, **base)
+
+    assert h_mild != h_changed
+
+
 def test_config_hash_includes_decimal_context():
     apply_decimal_context()
     ctx = decimal_context_dict()

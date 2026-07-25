@@ -2,23 +2,25 @@
 
 Synthetic financial-data generator for CRE model-risk validation — privacy-preserving deal-level panels with stress scenarios, bias-injection ground truth, and FCA-aligned privacy / utility / fidelity reporting.
 
-> **Status:** M3 wedge — `base` + `rate_shock_200bp`, `proxy_discrimination_mild`, constraints, manifest, CI smoke.
+> **Status:** M4 wedge — generation + bias injection + machine-readable privacy / utility / fidelity validation.
 
 > **Disclaimer:** Not a legal-compliance certification product. Outputs are for research, demo, and model-validation tooling only.
 
-## Quick start (M1–M3)
+## Quick start (M1–M4)
 
 ```bash
 uv sync
 uv run synth-fin generate --scenario base --n 1000 --seed 42 --out /tmp/sf-base
 uv run synth-fin generate --scenario rate_shock_200bp --n 1000 --seed 42 --out /tmp/sf-shock
 uv run synth-fin generate --scenario base --bias-profile proxy_discrimination_mild --n 1000 --seed 42 --out /tmp/sf-bias
+uv run synth-fin validate --in /tmp/sf-base --out /tmp/sf-base/validation.json
 ```
 
 Produces:
 
 - `deals.csv` / `deals.parquet` — deal-level panel (monetary fields as Decimal-safe strings)
 - `manifest.json` — threaded stage facts + `config_hash` (includes decimal context + `uv.lock` hash)
+- `validation.json` — privacy / utility / fidelity metrics and per-pillar state
 
 ### Scenarios
 
@@ -36,6 +38,20 @@ Produces:
 coefficient and recorded with the quartile rule, seed, affected count, and
 skip status in the `bias.apply` manifest stage. Use `--bias-profile none` (the
 default) for unchanged generation.
+
+### Validation
+
+`validate` checks logistic TSTR AUC delta and TRTS feature ranking, KS
+marginals and correlation fidelity (including derived ratios and stress tails),
+and nearest-neighbor / hand-rolled membership-inference privacy. A planted-leak
+canary must prove the MIA works before the real result is trusted.
+
+Each pillar is `pass`, `fail`, or `qualified_pass`. An isolated KS deviation is
+reported as qualified under the locked M0 `COPULA_HELD` policy; hard threshold
+breaches return a non-zero CLI status. The output explicitly distinguishes
+seed-fitted, derived, and synthetic-from-priors fields instead of claiming
+full-schema MLPD fidelity. See [`docs/validation.md`](docs/validation.md) for
+thresholds and state policy.
 
 ## M0 spike (prior checkpoint)
 
@@ -67,13 +83,14 @@ src/synth_fin/
   derived.py         # recompute_derived_fields (single shared utility)
   stress/            # rate_shock_200bp overlay (M2 wedge)
   bias/              # proxy_discrimination_mild overlay (M3 wedge)
+  validation.py      # privacy / utility / fidelity suite (M4)
   generators/copula.py
   seed/              # aggregate default + optional MLPD panel
   manifest.py        # ManifestBuilder + config_hash
   cli.py
 ```
 
-See [`TODOS.md`](TODOS.md) for M2–M5 and eng-review task status.
+See [`TODOS.md`](TODOS.md) for milestone and eng-review task status.
 
 ## Constraints
 

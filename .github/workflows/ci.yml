@@ -111,3 +111,53 @@ jobs:
               f"delta={subgroup_delta:.3f}",
           )
           PY
+
+  validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Sync (pinned lockfile)
+        run: uv sync --group dev
+
+      - name: Generate and validate base artifact
+        run: |
+          uv run synth-fin generate --scenario base --n 500 --seed 42 --out /tmp/sf-val
+          uv run synth-fin validate --in /tmp/sf-val --out /tmp/sf-val/validation.json
+
+      - name: Generate and validate rate shock artifact
+        run: |
+          uv run synth-fin generate --scenario rate_shock_200bp --n 500 --seed 42 --out /tmp/sf-val-shock
+          uv run synth-fin validate --in /tmp/sf-val-shock --out /tmp/sf-val-shock/validation.json
+
+      - name: Assert validation pillars and MIA canary
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          for scenario, path in [
+              ("base", Path("/tmp/sf-val/validation.json")),
+              ("rate_shock_200bp", Path("/tmp/sf-val-shock/validation.json")),
+          ]:
+              result = json.loads(path.read_text())
+              assert set(result["pillars"]) == {"privacy", "utility", "fidelity"}
+              assert result["overall_state"] != "fail", result
+              assert result["pillars"]["utility"]["state"] == "pass"
+              assert result["pillars"]["privacy"]["state"] == "pass"
+              assert result["pillars"]["privacy"]["metrics"]["mia_canary"]["pass"]
+              assert result["pillars"]["privacy"]["metrics"]["mia"]["effective_auc"] <= 0.55
+              assert result["pillars"]["fidelity"]["metrics"]["correlation"]["pass"]
+              assert result["field_coverage"]["honesty_note"]
+              assert result["policy"]["thresholds_not_relaxed"] is True
+              if scenario == "rate_shock_200bp":
+                  tail = result["pillars"]["fidelity"]["metrics"]["stress_tail"]
+                  assert tail["scenario"] == scenario
+                  assert {"noi", "dscr", "ltv", "debt_yield"} == set(tail["fields"])
+              print(scenario, result["overall_state"])
+          PY

@@ -2,6 +2,8 @@
 
 Track M1–M5 + eng-review tasks T1–T15. Status: `done` | `in_progress` | `todo` | `blocked` | `deferred`.
 
+**Factory (remaining wedge + P5):** see [`docs/factory/FACTORY_EXECUTION_PLAN.md`](docs/factory/FACTORY_EXECUTION_PLAN.md) — **awaiting human approval** before launch. Kickoffs: `M3_KICKOFF.md`, `M4_KICKOFF.md`, `M5_KICKOFF.md`, `P5_KICKOFF.md`.
+
 ## M1 — Schema, constraints, base CLI
 
 | ID | Task | Status |

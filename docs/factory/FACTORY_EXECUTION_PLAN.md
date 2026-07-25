@@ -1,0 +1,367 @@
+# Factory Execution Plan — synth-fin wedge + ai-mrg-bench P5
+
+**Status:** ⏳ **AWAITING HUMAN APPROVAL** — do not launch agents until §0 is signed.  
+**Mode:** Lit Level-4 factory (agents implement; humans review/merge draft PRs).  
+**Doctrine:** local private reference (`docs/factory/DARK_SOFTWARE_FACTORY_RESEARCH.md`, gitignored)  
+**Design SoT:** `/home/sls00/.gstack/projects/synth-fin/sls00-unknown-design-20260724-004934.md`  
+**Test SoT:** `/home/sls00/.gstack/projects/synth-fin/sls00-unknown-eng-review-test-plan-20260724-011600.md`
+
+---
+
+## 0. Approval gate (required before launch)
+
+Reply in chat with one of:
+
+- `APPROVE FACTORY AS WRITTEN`
+- `APPROVE FACTORY WITH EDITS:` \<bullet list\>
+- `REJECT:` \<reasons\>
+
+Until approved, the lead orchestrator **must not** open phase branches or spawn implementation sessions.
+
+**Approval implies acceptance of:**
+
+1. **Done = Approach C wedge + P5**, not full 9-scenario / 3-profile / CTGAN catalog.  
+2. Stretch items (`M2.2`, `M3.2`, CTGAN, PDF) stay **out of factory scope** unless a later amendment.  
+3. Four factory phases (§3), each = fresh context + kickoff + draft PR + green CI.  
+4. Human merges draft PRs; **final merge of the last draft PR** labels both projects complete.  
+5. Agents may not weaken tests/thresholds to force green.
+
+---
+
+## 1. Current-state audit (2026-07-24, `main` @ `65cd7b2`)
+
+### 1.1 synth-fin — shipped
+
+| Milestone | Evidence |
+|---|---|
+| **M0** | Copula spike, rights check, coverage split, rare-event note, literature anchors, **`COPULA_HELD`**. |
+| **M1** | Package, schema, constraints, `ManifestBuilder`/`config_hash`, base `generate`, Copula cache, Decimal discipline, CI smoke + reproducibility, `TODOS.md`. Eng tasks T1–T5, T8, T10, T11, T14 **done**. |
+| **M2 wedge** | `rate_shock_200bp` overlay, CLI unstubbed, tests + CI for shock path. |
+
+**Repo facts:** Python 3.11 + `uv`; 27 tests collected; bias profile still errors (`proxy_discrimination_mild → M3`); no `validate`/`report` subcommands yet.
+
+### 1.2 synth-fin — remaining for “done”
+
+| ID | Work | Maps to |
+|---|---|---|
+| M3.1 | `proxy_discrimination_mild` + manifest ground truth | SC2, SC4 |
+| M4.1–M4.3 | Privacy / utility / fidelity; hand-rolled MIA + canary; derived-ratio + stress-tail fidelity | SC3; T6, T7, T9 |
+| M5.1–M5.3 | FCA HTML report; README hero chart; demo notebook | SC3, SC7; T12 |
+| T13 | README citation-rigor callout | Outside-voice |
+| T15 | ai-mrg-bench P5 integration | SC6 |
+
+**Explicitly deferred (stretch, not factory):** M2.2 extra scenarios, M3.2 extra bias profiles, CTGAN, PDF export.
+
+### 1.3 ai-mrg-bench — integration surface
+
+| Fact | Implication |
+|---|---|
+| P0–P3 German Credit path + CI phase floors | Reuse config/CLI patterns |
+| P4 BISG = illustrative CSV + notebook, **no CI** | P5 must **not** copy that gap — ship CI gate |
+| `run_bias_battery(..., protected_attribute=...)` is runtime-parameterized | Additive P5; no need to replace `const:"sex"` schema for old reports |
+| `feature_mapping_german_credit.yaml` + `protected_class_registry.yaml` | Template for `feature_mapping_synth_fin_cre.yaml` |
+| Design correction | P5 **complements** P4; does **not** replace BISG panel |
+
+### 1.4 Success criteria → factory coverage
+
+| SC | Covered by |
+|---|---|
+| 1 Generate base + rate_shock | **Already done** (M1–M2) |
+| 2 Bias + ground-truth manifest | Phase A (M3) |
+| 3 FCA HTML privacy/utility/fidelity | Phases B–C (M4–M5) |
+| 4 Subgroup metric shift | Phase A + C |
+| 5 Reproducibility config_hash + checksum | Already + extend CI each phase |
+| 6 ai-mrg-bench P5 | Phase D |
+| 7 README hero chart | Phase C |
+
+---
+
+## 2. Factory operating model
+
+### 2.1 Roles
+
+| Role | Who | Duty |
+|---|---|---|
+| **Approver** | Human | §0 sign-off; merge draft PRs; final “complete” label |
+| **Lead orchestrator** | Agent (fresh each phase start) | Open phase session via kickoff; enforce DoD; open **draft** PR; update `TODOS.md`; hand off |
+| **Implementer** | Same or child agent in phase session | Code + tests only inside phase scope |
+| **Verifier** | CI + optional review subagent | pytest, generate smoke, phase-specific gates |
+
+### 2.2 Hard rules (from research corpus)
+
+1. **One phase · one fresh context · one kickoff paste · one draft PR.**  
+2. Kickoff is the immutable `program.md` for that phase — do not reopen locked decisions.  
+3. **Keep** only if DoD commands exit 0; else fix or escalate (do not soften gates).  
+4. Draft PR body must include **Test plan** with checked boxes and command evidence.  
+5. After draft PR opens: orchestrator stops; human reviews; on merge, orchestrator may start next phase.  
+6. Cross-repo: Phase D runs only after Phase C merged to synth-fin `main` (panel regeneration command must exist).
+
+### 2.3 Branch / PR naming
+
+| Phase | Branch | Draft PR title |
+|---|---|---|
+| A | `feat/m3-bias-proxy-mild` | `feat(m3): proxy_discrimination_mild bias + ground-truth manifest` |
+| B | `feat/m4-validation-suite` | `feat(m4): privacy/utility/fidelity validation + MIA canary` |
+| C | `feat/m5-fca-report-narrative` | `feat(m5): FCA HTML report, hero chart, demo notebook` |
+| D | `feat/p5-synth-fin-cre` (in **ai-mrg-bench**) | `feat(p5): synth-fin CRE fair-lending demo + CI gate` |
+
+Optional cleanup PR on synth-fin after D: README link to ai-mrg-bench P5 (tiny; can fold into C if preferred).
+
+### 2.4 Definition of portfolio “complete”
+
+Both projects may be labeled **done / complete** when:
+
+1. Phases A–C merged to `sls00/synth-fin` `main`.  
+2. Phase D merged to `sls00/ai-mrg-bench` `main`.  
+3. All draft PR test plans checked with green CI.  
+4. README of synth-fin shows hero subgroup chart + citation-rigor callout.  
+5. ai-mrg-bench README documents P5 alongside P4 (complement, not replacement).  
+6. Stretch catalog remains explicitly **not required**.
+
+---
+
+## 3. Phased work packages
+
+### Phase A — M3 Bias injection (`proxy_discrimination_mild`)
+
+**Goal.** Unstub `--bias-profile proxy_discrimination_mild`; record ground truth on threaded manifest; prove subgroup adverse-rate shift.
+
+**Tasks**
+
+| Ticket | Work |
+|---|---|
+| A1 | `src/synth_fin/bias/` — mild profile: top-quartile `minority_tract_pct` → logistic +5–10pp on `adverse_action_flag`; document exact coeff |
+| A2 | Thread through `generate` **after** stress, **before** final constraints; call shared `recompute_derived_fields` if needed |
+| A3 | Manifest stage `bias.apply` with `field`, `direction`, `magnitude`, `affected_n`, profile id, seed |
+| A4 | CLI: allow profile; reject unknown; `none` unchanged |
+| A5 | Tests: perturbation math, zero/one-row quartile edge (no div0 / silent skip), reproducibility with bias, config_hash includes bias params |
+| A6 | CI: dual-run generate with bias; checksum/`config_hash` match; stage facts asserted |
+| A7 | Update `TODOS.md` M3.1 → done; README stub note → live |
+
+**DoD commands**
+
+```bash
+uv sync --group dev
+uv run pytest -q
+uv run synth-fin generate --scenario base --bias-profile proxy_discrimination_mild --n 1000 --seed 42 --out /tmp/sf-bias-1
+uv run synth-fin generate --scenario base --bias-profile proxy_discrimination_mild --n 1000 --seed 42 --out /tmp/sf-bias-2
+# assert config_hash + checksum equal; manifest.bias.apply.affected_n > 0
+# assert adverse rate in top minority quartile > bottom (documented delta)
+```
+
+**Eval / holdouts**
+
+- Eng-review: bias happy path + empty-quartile edge.  
+- Must not break base / rate_shock paths.  
+- Decimal money still Decimal-safe in outputs.
+
+**Out of scope:** other bias profiles; validation suite; HTML report.
+
+**Kickoff file:** [`M3_KICKOFF.md`](../../M3_KICKOFF.md).
+
+---
+
+### Phase B — M4 Validation suite
+
+**Goal.** `synth-fin validate` implements privacy / utility / fidelity with design thresholds; hand-rolled MIA + canary; derived-ratio + stress-tail checks; qualified-pass rendering in machine-readable result.
+
+**Tasks**
+
+| Ticket | Work |
+|---|---|
+| B1 | `validate` CLI: input = generated dir (CSV + manifest); emit `validation.json` |
+| B2 | Utility: TSTR AUC Δ vs train-on-seed on `elevated_credit_risk` (logistic); target ±0.05 |
+| B3 | Utility: TRTS Spearman ρ ≥ 0.80 on key features (document set) |
+| B4 | Fidelity: KS on NOI/DSCR/LTV/occupancy; Frobenius corr distance within declared tol; **include derived ratios**; stress-tail notes for `rate_shock_200bp` |
+| B5 | Privacy: NN distance / no exact seed match; hand-rolled shadow MIA (T6); **canary first** (T7) |
+| B6 | Per-pillar `pass` / `fail` / `qualified_pass`; non-zero exit only on hard fail policy (document) |
+| B7 | Tests + CI job invoking validate on fresh generate artifact |
+| B8 | `TODOS.md` M4.* / T6 T7 T9 → done |
+
+**DoD commands**
+
+```bash
+uv run pytest -q
+uv run synth-fin generate --scenario base --n 500 --seed 42 --out /tmp/sf-val
+uv run synth-fin validate --in /tmp/sf-val --out /tmp/sf-val/validation.json
+# canary test green in pytest; MIA path documented illustrative
+uv run synth-fin generate --scenario rate_shock_200bp --n 500 --seed 42 --out /tmp/sf-val-shock
+uv run synth-fin validate --in /tmp/sf-val-shock --out /tmp/sf-val-shock/validation.json
+```
+
+**Eval / holdouts**
+
+- Thresholds from design + M0 anchors; no silent relaxation.  
+- Field-coverage honesty: fidelity text must not claim full-schema MLPD fit.  
+- Partial pillar results → qualified_pass, not crash.
+
+**Out of scope:** HTML template (Phase C consumes `validation.json`); P5.
+
+**Kickoff:** [`M4_KICKOFF.md`](../../M4_KICKOFF.md).
+
+---
+
+### Phase C — M5 FCA report + portfolio narrative
+
+**Goal.** `synth-fin report` → FCA-structured HTML; README hero (SC7); citation-rigor callout (T13); demo notebook; wire generate→validate→report path.
+
+**Tasks**
+
+| Ticket | Work |
+|---|---|
+| C1 | HTML template: privacy / utility / fidelity + scenario/bias notes + persistent non-certification disclaimer |
+| C2 | `report` CLI from `validation.json` + manifest (+ optional deals for charts) |
+| C3 | README hero: rendered chart/number of subgroup adverse shift (commit static image or generate in CI artifact + embed) |
+| C4 | README citation-rigor section (fabricated Circular 2026-03 catch) |
+| C5 | Demo notebook: generate bias panel → validate → report |
+| C6 | CI: report smoke; keep reproducibility gates |
+| C7 | `TODOS.md` M5.* / T12 T13 → done; status banner → “wedge complete (pending P5)” |
+
+**DoD commands**
+
+```bash
+uv run pytest -q
+uv run synth-fin generate --scenario base --bias-profile proxy_discrimination_mild --n 1000 --seed 42 --out /tmp/sf-demo
+uv run synth-fin validate --in /tmp/sf-demo --out /tmp/sf-demo/validation.json
+uv run synth-fin report --in /tmp/sf-demo --out /tmp/sf-demo/report.html
+test -s /tmp/sf-demo/report.html
+# README contains hero asset + citation callout
+```
+
+**Eval / holdouts**
+
+- Eng-review critical path: generate → validate → report.  
+- Disclaimer present on report.  
+- Hiring-manager 2-minute legibility (SC7).
+
+**Out of scope:** PDF; CTGAN; extra scenarios; P5 code (may document upcoming).
+
+**Kickoff:** [`M5_KICKOFF.md`](../../M5_KICKOFF.md).
+
+---
+
+### Phase D — ai-mrg-bench P5 (T15 / SC6)
+
+**Repo:** `/home/sls00/portfolio/ai-mrg-bench` (fresh context; different cwd).
+
+**Goal.** Additive fair-lending demo phase using synth-fin `proxy_discrimination_mild` panel + manifest; config-driven; **CI gate** (unlike P4).
+
+**Tasks**
+
+| Ticket | Work |
+|---|---|
+| D1 | Documented regeneration: run synth-fin CLI; commit `data/synthetic_cre/` panel + manifest (+ README) |
+| D2 | `configs/feature_mapping_synth_fin_cre.yaml` (+ registry entries as needed) |
+| D3 | Run config YAML for workbench validate path (or thin notebook **plus** CLI) |
+| D4 | Protected attribute: geography proxy (e.g. binned `minority_tract_pct` or quintile) — **not** sex/BISG |
+| D5 | Schema for P5 summary if needed (additive; do not break German Credit `const:sex` report schema) |
+| D6 | Tests marked `phase5` (or project convention) + CI label/`-m` floor |
+| D7 | README: P5 section; explicit “complements P4, does not replace” |
+| D8 | Optional synth-fin README cross-link PR |
+
+**DoD commands** (ai-mrg-bench)
+
+```bash
+uv sync --all-extras --dev
+uv run pytest -q -m phase5   # or agreed marker
+uv run workbench validate run --config configs/<p5_config>.yaml --output-dir artifacts/synth_fin_cre_p5/
+# bias battery summary exists; protected_attribute != surname/BISG path
+```
+
+**Eval / holdouts**
+
+- Design outside-voice: additive integration, ~glue only — **no new bias math**.  
+- Messaging hygiene: no fabricated CFPB circular.  
+- CI must fail if panel/mapping drifts without update.
+
+**Kickoff:** [`P5_KICKOFF.md`](../../P5_KICKOFF.md) (lives in synth-fin docs for discovery; instructs `cd` to ai-mrg-bench).
+
+---
+
+## 4. Orchestrator runbook (per phase)
+
+```text
+1. Confirm previous phase merged (or this is Phase A).
+2. Open NEW agent chat / context window.
+3. Paste the phase kickoff file in full.
+4. Agent implements → runs DoD → updates TODOS.md.
+5. Agent opens DRAFT PR with Test plan evidence.
+6. Agent posts PR URL + residual risks; STOPS.
+7. Human reviews; requests fixes in-thread or approves merge.
+8. On merge: human (or orchestrator) starts next phase at step 1.
+```
+
+**Escalation (stop factory, return to human):**
+
+- Thresholds systematically fail → need design amendment (like M0 `COPULA_HELD` rule).  
+- ai-mrg-bench requires non-additive core surgery beyond config/schema.  
+- License / data-rights conflict.  
+- CI cannot be made green without weakening holdouts.
+
+---
+
+## 5. Cross-phase dependency graph
+
+```text
+[main: M0–M2 done]
+        │
+        ▼
+   Phase A (M3) ──draft PR──► merge
+        │
+        ▼
+   Phase B (M4) ──draft PR──► merge
+        │
+        ▼
+   Phase C (M5) ──draft PR──► merge  === synth-fin wedge DONE
+        │
+        ▼
+   Phase D (P5 on ai-mrg-bench) ──draft PR──► merge  === BOTH COMPLETE
+```
+
+---
+
+## 6. Test-plan templates (must appear on every draft PR)
+
+### 6.1 Shared synth-fin footer
+
+```markdown
+## Test plan
+- [ ] `uv sync --group dev`
+- [ ] `uv run pytest -q` (all green)
+- [ ] Base generate smoke + reproducibility (CI or local dual-run)
+- [ ] No Decimal/float regression on money fields
+- [ ] TODOS.md updated
+- [ ] CI green on draft PR
+```
+
+### 6.2 Phase-specific additions
+
+Paste the phase DoD commands from §3 into the PR body and check each box after running.
+
+---
+
+## 7. Kickoff prompts
+
+Full pasteable prompts: `M3_KICKOFF.md`, `M4_KICKOFF.md`, `M5_KICKOFF.md`, `P5_KICKOFF.md` at repo root (same pattern as `M0_KICKOFF.md` / `M1_KICKOFF.md`).
+
+Lead orchestrator **must** begin each phase by launching a fresh session and pasting that file — not by continuing a prior chat.
+
+---
+
+## 8. Post-completion checklist (human)
+
+- [ ] All four draft PRs merged  
+- [ ] synth-fin README status → complete (wedge + linked P5)  
+- [ ] ai-mrg-bench README lists P5 with CI  
+- [ ] Tag or release notes optional  
+- [ ] Stretch backlog left in `TODOS.md` as `deferred`  
+- [ ] Archive factory status: **COMPLETE** in this file header  
+
+---
+
+## 9. Amendment log
+
+| Date | Change |
+|---|---|
+| 2026-07-24 | Initial plan from design + eng-review + repo audit + factory research corpus |
+| 2026-07-24 | Kickoff prompts added: `M3_KICKOFF.md`, `M4_KICKOFF.md`, `M5_KICKOFF.md`, `P5_KICKOFF.md` |

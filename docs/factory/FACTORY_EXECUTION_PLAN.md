@@ -1,6 +1,6 @@
 # Factory Execution Plan — synth-fin wedge + ai-mrg-bench P5
 
-**Status:** ⏳ **AWAITING HUMAN APPROVAL** — do not launch agents until §0 is signed.  
+**Status:** ✅ **APPROVED AS WRITTEN** (2026-07-25) — §0 signed; launch unblocked at Phase A.  
 **Mode:** Lit Level-4 factory (agents implement; humans review/merge draft PRs).  
 **Doctrine:** local private reference (`docs/factory/DARK_SOFTWARE_FACTORY_RESEARCH.md`, gitignored)  
 **Design SoT:** [`docs/design/DESIGN.md`](../design/DESIGN.md) — private local reference (gitignored)  
@@ -18,6 +18,8 @@ Reply in chat with one of:
 - `REJECT:` \<reasons\>
 
 Until approved, the lead orchestrator **must not** open phase branches or spawn implementation sessions.
+
+**Sign-off (recorded):** `APPROVE FACTORY AS WRITTEN` — 2026-07-25, reviewed on Opus 5 per the approval session model below. No edits and no amendments to §1–§9; the plan stands as written. Launch is unblocked beginning with **Phase A** (§3 — fresh session on **GPT 5.6 Sol**, paste [`M3_KICKOFF.md`](../../M3_KICKOFF.md)).
 
 **Approval session model (locked):** **Opus 5**. Use a fresh agent session on Opus 5 to review this plan (and any `APPROVE FACTORY WITH EDITS` amendments) before the human posts §0 sign-off. Opus 5 is chosen for escalation judgment, two-layer bias-gate nuance, and scope-boundary enforcement — not raw coding speed.
 
@@ -438,3 +440,4 @@ Lead orchestrator **must** begin each phase by launching a fresh session on the 
 | 2026-07-24 | Kickoff prompts added: `M3_KICKOFF.md`, `M4_KICKOFF.md`, `M5_KICKOFF.md`, `P5_KICKOFF.md` |
 | 2026-07-24 | Pre-launch review: 5 gaps closed — (1) design SoT vendored to `docs/design/` (gitignored) and all absolute `~/.gstack` paths repointed; (2) M3 bias holdout given a two-layer numeric floor ([5pp,10pp] deterministic + >=3.0pp realized) replacing bare `>`; (3) Phase D drift gate pinned to the existing `fixture-hash` job + `manifests/*_fixture_manifest.yaml`, no cross-repo CI dependency; (4) Phase D placeholders resolved (`--n 5000`, `configs/synth_fin_cre_baseline.yaml`); (5) field-name drift fixed (`occupancy_pct`, removed non-existent `approval_binary`), stale CLI help text assigned to A7, stretch items marked `deferred` |
 | 2026-07-25 | Locked hybrid model routing (§2.4): Opus 5 for §0 approval review; GPT 5.6 Sol for Phases A–B; Sonnet 5 for Phases C–D; kickoffs updated |
+| 2026-07-25 | §0 signed `APPROVE FACTORY AS WRITTEN` (no edits); status → approved; Phase A launch unblocked |

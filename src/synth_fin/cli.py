@@ -269,12 +269,43 @@ def build_parser() -> argparse.ArgumentParser:
         required=True,
         help="Output report.html path",
     )
+
+    # Deep-link to Evidence Workbench (P3) — PATH exec only; no reverse import.
+    ui = sub.add_parser(
+        "ui",
+        help="Open Evidence Workbench Generator Console (requires evidence-workbench on PATH)",
+    )
+    ui.add_argument("--host", default="127.0.0.1")
+    ui.add_argument("--port", type=int, default=8765)
     return parser
+
+
+def _exec_evidence_workbench(*, home: str, host: str, port: int) -> int:
+    """Exec evidence-workbench by PATH name — never import evidence_workbench."""
+    import os
+    import shutil
+
+    binary = shutil.which("evidence-workbench")
+    if not binary:
+        print(
+            "ERROR: evidence-workbench not found on PATH.\n"
+            "Install the Evidence Workbench package (portfolio sibling evid-wb-ui):\n"
+            "  cd ../evid-wb-ui && uv sync && export PATH=\"$(pwd)/.venv/bin:$PATH\"\n"
+            "Then re-run: synth-fin ui",
+            file=sys.stderr,
+        )
+        return 127
+    argv = [binary, "--home", home, "--host", host, "--port", str(port)]
+    os.execv(binary, argv)
+    return 0  # unreachable
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+
+    if args.command == "ui":
+        return _exec_evidence_workbench(home="generator", host=args.host, port=args.port)
 
     if args.command == "generate":
         try:

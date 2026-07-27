@@ -38,3 +38,7 @@ docs/design/ENG_REVIEW_TEST_PLAN.md
 .DS_Store
 Thumbs.db
 __pycache__/
+
+# Nested worktrees
+.worktrees/*
+!.worktrees/README.md

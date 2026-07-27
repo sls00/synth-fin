@@ -16,6 +16,10 @@ dependencies = [
     "scipy>=1.17.1",
 ]
 
+[project.optional-dependencies]
+# Marker extra: `synth-fin ui` execs `evidence-workbench` from PATH (no reverse import).
+ui = []
+
 [project.scripts]
 synth-fin = "synth_fin.cli:main"
 

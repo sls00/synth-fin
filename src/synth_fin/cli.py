@@ -111,7 +111,14 @@ def run_generate(
         "copula.fit_or_load",
         cache_key=cache_key,
         cache_hit=cache_hit,
-        cache_dir=str(cache_dir),
+        # Repo-relative: an absolute path pins the manifest to the machine that
+        # generated it and leaks that machine's filesystem layout to anyone the
+        # manifest is shared with.
+        cache_dir=str(
+            cache_dir.relative_to(REPO_ROOT)
+            if cache_dir.is_relative_to(REPO_ROOT)
+            else cache_dir.name
+        ),
         fit_config=FIT_CONFIG,
     )
 

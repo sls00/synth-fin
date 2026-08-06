@@ -1,6 +1,6 @@
 # synth-fin — M5 kickoff prompt (Factory Phase C)
 
-Paste everything below into a **fresh** agent session, cd'd into `/home/sls00/portfolio/synth-fin`.
+Paste everything below into a **fresh** agent session, cd'd into the `synth-fin` repo root.
 
 **Factory context:** Phase C of [`docs/factory/FACTORY_EXECUTION_PLAN.md`](docs/factory/FACTORY_EXECUTION_PLAN.md). **Prerequisite:** Phase B (M4) merged to `main`. Open a **draft PR** on branch `feat/m5-fca-report-narrative`.
 

@@ -290,7 +290,7 @@ test -s /tmp/sf-demo/report.html
 
 **Model:** **Sonnet 5** (see §2.4).
 
-**Repo:** `/home/sls00/portfolio/ai-mrg-bench` (fresh context; different cwd).
+**Repo:** `ai-mrg-bench` (fresh context; different cwd).
 
 **Goal.** Additive fair-lending demo phase using synth-fin `proxy_discrimination_mild` panel + manifest; config-driven; **CI gate** (unlike P4).
 

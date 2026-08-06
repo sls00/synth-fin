@@ -161,3 +161,9 @@ uv run pytest
 ```
 
 Python 3.11+.
+
+## License
+
+**Code:** [Blue Oak Model License 1.0.0](https://blueoakcouncil.org/license/1.0.0) — Copyright © 2026 Steven L. Sorenson. See [`LICENSE`](LICENSE).
+
+**Data:** the license above covers source code only. `data/aggregates/mlpd_vintage_summary_2025q3.csv` is transcribed from Freddie Mac's publicly published MLPD data dictionary and carries its own terms; see [`docs/m0_rights_check.md`](docs/m0_rights_check.md). Raw loan-level MLPD files are excluded from this repository.

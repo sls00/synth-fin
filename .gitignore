@@ -39,6 +39,9 @@ docs/design/ENG_REVIEW_TEST_PLAN.md
 Thumbs.db
 __pycache__/
 
+# Editor / IDE local state
+.cursor/
+
 # Nested worktrees
 .worktrees/*
 !.worktrees/README.md

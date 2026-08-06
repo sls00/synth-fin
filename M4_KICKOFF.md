@@ -1,6 +1,6 @@
 # synth-fin — M4 kickoff prompt (Factory Phase B)
 
-Paste everything below into a **fresh** agent session, cd'd into `/home/sls00/portfolio/synth-fin`.
+Paste everything below into a **fresh** agent session, cd'd into the `synth-fin` repo root.
 
 **Factory context:** Phase B of [`docs/factory/FACTORY_EXECUTION_PLAN.md`](docs/factory/FACTORY_EXECUTION_PLAN.md). **Prerequisite:** Phase A (M3) merged to `main`. Open a **draft PR** on branch `feat/m4-validation-suite`.
 

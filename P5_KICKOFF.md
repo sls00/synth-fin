@@ -1,6 +1,6 @@
 # ai-mrg-bench — P5 kickoff prompt (Factory Phase D)
 
-Paste everything below into a **fresh** agent session, cd'd into `/home/sls00/portfolio/ai-mrg-bench`.
+Paste everything below into a **fresh** agent session, cd'd into the `ai-mrg-bench` repo root.
 
 **Factory context:** Phase D of [`docs/factory/FACTORY_EXECUTION_PLAN.md`](../synth-fin/docs/factory/FACTORY_EXECUTION_PLAN.md) (discovery copy lives in synth-fin). **Prerequisite:** Phase C merged to synth-fin `main`. Open a **draft PR** on branch `feat/p5-synth-fin-cre`.
 
@@ -33,7 +33,7 @@ You're starting **P5** for **ai-mrg-bench**: additive CRE fair-lending demo usin
 ## Regenerate panel (document exactly)
 
 ```bash
-cd /home/sls00/portfolio/synth-fin
+cd ../synth-fin
 uv sync
 uv run synth-fin generate \
   --scenario base \
@@ -72,7 +72,7 @@ Train or freeze a small demo model consistent with P0–P3 patterns (joblib + ma
 ## Definition of done
 
 ```bash
-cd /home/sls00/portfolio/ai-mrg-bench
+cd ../ai-mrg-bench
 uv sync --all-extras --dev
 uv run pytest -q -m phase5
 uv run workbench validate run --config configs/synth_fin_cre_baseline.yaml --output-dir artifacts/synth_fin_cre_p5/

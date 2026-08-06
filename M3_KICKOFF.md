@@ -1,6 +1,6 @@
 # synth-fin — M3 kickoff prompt (Factory Phase A)
 
-Paste everything below into a **fresh** agent session, cd'd into `/home/sls00/portfolio/synth-fin`.
+Paste everything below into a **fresh** agent session, cd'd into the `synth-fin` repo root.
 
 **Factory context:** Phase A of [`docs/factory/FACTORY_EXECUTION_PLAN.md`](docs/factory/FACTORY_EXECUTION_PLAN.md). Open a **draft PR** on branch `feat/m3-bias-proxy-mild`; do not merge.
 

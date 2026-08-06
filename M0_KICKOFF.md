@@ -1,6 +1,6 @@
 # synth-fin — M0 kickoff prompt
 
-Paste everything below into a fresh Claude Code session, cd'd into `/home/sls00/portfolio/synth-fin`.
+Paste everything below into a fresh Claude Code session, cd'd into the `synth-fin` repo root.
 
 ---
 

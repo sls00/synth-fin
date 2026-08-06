@@ -1,6 +1,6 @@
 # synth-fin — M1 kickoff prompt
 
-Paste everything below into a fresh agent session, cd'd into `/home/sls00/portfolio/synth-fin`.
+Paste everything below into a fresh agent session, cd'd into the `synth-fin` repo root.
 
 ---
 

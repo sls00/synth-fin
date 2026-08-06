@@ -39,8 +39,12 @@ docs/design/ENG_REVIEW_TEST_PLAN.md
 Thumbs.db
 __pycache__/
 
-# Editor / IDE local state
+# Editor / IDE / local agent state
 .cursor/
+.vscode/
+.idea/
+.gstack/
+.claude/
 
 # Nested worktrees
 .worktrees/*
